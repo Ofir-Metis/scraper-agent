@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Output files
+output/
+*.docx
+*.xlsx
+
+# Google Drive tokens and credentials
+gdrive-tokens.json
+google-credentials.json
+google-token.json
+
+# Internal planning docs
+PLAN.md
+IMPLEMENTATION_PLAN.md
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Test coverage
+coverage/
+
+# Temporary files
+tmp/
+temp/

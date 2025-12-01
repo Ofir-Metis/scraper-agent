@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>סוכן איסוף מידע</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <style>
+    :root {
+      /* M3 Color System - Dark Theme */
+      --md-sys-color-primary: #A8C7FA;
+      --md-sys-color-on-primary: #062E6F;
+      --md-sys-color-primary-container: #284777;
+      --md-sys-color-on-primary-container: #D3E3FD;
+
+      --md-sys-color-secondary: #BEC6DC;
+      --md-sys-color-on-secondary: #283141;
+      --md-sys-color-secondary-container: #3E4759;
+      --md-sys-color-on-secondary-container: #DAE2F9;
+
+      --md-sys-color-tertiary: #DEBCF9;
+      --md-sys-color-on-tertiary: #3F2857;
+      --md-sys-color-tertiary-container: #573E6F;
+      --md-sys-color-on-tertiary-container: #F6D9FF;
+
+      --md-sys-color-surface: #111318;
+      --md-sys-color-surface-dim: #111318;
+      --md-sys-color-surface-bright: #37393E;
+      --md-sys-color-surface-container-lowest: #0C0E13;
+      --md-sys-color-surface-container-low: #191C20;
+      --md-sys-color-surface-container: #1D2024;
+      --md-sys-color-surface-container-high: #282A2F;
+      --md-sys-color-surface-container-highest: #33353A;
+
+      --md-sys-color-on-surface: #E2E2E9;
+      --md-sys-color-on-surface-variant: #C4C6D0;
+      --md-sys-color-outline: #8E9099;
+      --md-sys-color-outline-variant: #44474F;
+
+      --md-sys-color-error: #FFB4AB;
+      --md-sys-color-success: #7DD491;
+
+      /* Glass Effect */
+      --glass-bg: rgba(29, 32, 36, 0.7);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      --glass-blur: blur(20px);
+
+      /* Apple-like transitions */
+      --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-medium: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+
+      /* Border Radius - M3 */
+      --md-sys-shape-corner-small: 8px;
+      --md-sys-shape-corner-medium: 12px;
+      --md-sys-shape-corner-large: 16px;
+      --md-sys-shape-corner-extra-large: 28px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Heebo', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #0a0c10 0%, #111318 50%, #0d1117 100%);
+      color: var(--md-sys-color-on-surface);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background:
+        radial-gradient(ellipse at 20% 20%, rgba(168, 199, 250, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(222, 188, 249, 0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(190, 198, 220, 0.04) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Glass Header */
+    header {
+      position: relative;
+      z-index: 100;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-title .material-icons-round {
+      font-size: 32px;
+      background: linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-tertiary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--md-sys-color-on-surface) 0%, var(--md-sys-color-on-surface-variant) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header-subtitle {
+      font-size: 0.85rem;
+      color: var(--md-sys-color-on-surface-variant);
+      font-weight: 400;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: var(--md-sys-color-surface-container);
+      border-radius: 100px;
+      font-size: 0.85rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--md-sys-color-success);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* Google Drive Button */
+    .gdrive-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: 100px;
+      background: var(--md-sys-color-surface-container);
+      color: var(--md-sys-color-on-surface-variant);
+      font-family: 'Heebo', sans-serif;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      text-decoration: none;
+    }
+
+    .gdrive-btn:hover {
+      background: var(--md-sys-color-surface-container-high);
+      border-color: var(--md-sys-color-outline);
+    }
+
+    .gdrive-btn.connected {
+      background: rgba(125, 212, 145, 0.15);
+      border-color: var(--md-sys-color-success);
+      color: var(--md-sys-color-success);
+    }
+
+    .gdrive-btn .material-icons-round {
+      font-size: 18px;
+    }
+
+    .gdrive-btn.connected .material-icons-round {
+      color: var(--md-sys-color-success);
+    }
+
+    /* Main Layout */
+    main {
+      flex: 1;
+      display: flex;
+      padding: 1.5rem;
+      gap: 1.5rem;
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      max-height: calc(100vh - 80px);
+    }
+
+    /* Glass Card Base */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--md-sys-shape-corner-extra-large);
+      box-shadow: var(--glass-shadow);
+      overflow: hidden;
+      transition: transform var(--transition-medium), box-shadow var(--transition-medium);
+    }
+
+    .glass-card:hover {
+      box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Floating Title */
+    .floating-title {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(17, 19, 24, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .floating-title .material-icons-round {
+      font-size: 20px;
+      color: var(--md-sys-color-primary);
+    }
+
+    .floating-title h2 {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface);
+    }
+
+    /* Chat Container */
+    .chat-container {
+      flex: 2;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .messages {
+      flex: 1;
+      padding: 1.5rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      scroll-behavior: smooth;
+    }
+
+    .messages::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .messages::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .messages::-webkit-scrollbar-thumb {
+      background: var(--md-sys-color-outline-variant);
+      border-radius: 3px;
+    }
+
+    /* Message Bubbles */
+    .message {
+      max-width: 80%;
+      padding: 1rem 1.25rem;
+      border-radius: var(--md-sys-shape-corner-large);
+      line-height: 1.6;
+      font-size: 0.95rem;
+      animation: messageIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    @keyframes messageIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message.user {
+      align-self: flex-start;
+      background: linear-gradient(135deg, var(--md-sys-color-primary-container), rgba(40, 71, 119, 0.8));
+      color: var(--md-sys-color-on-primary-container);
+      border-bottom-right-radius: var(--md-sys-shape-corner-small);
+    }
+
+    .message.assistant {
+      align-self: flex-end;
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+      border-bottom-left-radius: var(--md-sys-shape-corner-small);
+    }
+
+    .message.tool {
+      align-self: center;
+      background: var(--md-sys-color-surface-container);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 0.85rem;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 90%;
+    }
+
+    .message.tool .material-icons-round {
+      font-size: 18px;
+      color: var(--md-sys-color-tertiary);
+    }
+
+    .message.question {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--md-sys-color-tertiary-container), rgba(87, 62, 111, 0.8));
+      color: var(--md-sys-color-on-tertiary-container);
+      border-bottom-left-radius: var(--md-sys-shape-corner-small);
+    }
+
+    /* Input Area */
+    .input-area {
+      padding: 1.25rem 1.5rem;
+      border-top: 1px solid var(--glass-border);
+      background: rgba(17, 19, 24, 0.5);
+    }
+
+    .input-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .url-field-container {
+      flex: 1;
+      position: relative;
+    }
+
+    .url-field-container input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      padding-left: 2.5rem;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: var(--md-sys-shape-corner-medium);
+      background: var(--md-sys-color-surface-container-low);
+      color: var(--md-sys-color-on-surface);
+      font-family: 'Heebo', sans-serif;
+      font-size: 0.9rem;
+      transition: all var(--transition-fast);
+      direction: ltr;
+      text-align: left;
+    }
+
+    .url-field-container input::placeholder {
+      color: var(--md-sys-color-outline);
+      text-align: right;
+      direction: rtl;
+    }
+
+    .url-field-container input:focus {
+      outline: none;
+      border-color: var(--md-sys-color-primary);
+      background: var(--md-sys-color-surface-container);
+      box-shadow: 0 0 0 2px rgba(168, 199, 250, 0.15);
+    }
+
+    .url-field-container .material-icons-round {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--md-sys-color-outline);
+      font-size: 18px;
+    }
+
+    .input-field-container {
+      flex: 1;
+      position: relative;
+    }
+
+    .input-field-container input {
+      width: 100%;
+      padding: 1rem 1.25rem;
+      padding-left: 3rem;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: var(--md-sys-shape-corner-large);
+      background: var(--md-sys-color-surface-container);
+      color: var(--md-sys-color-on-surface);
+      font-family: 'Heebo', sans-serif;
+      font-size: 1rem;
+      transition: all var(--transition-fast);
+      direction: rtl;
+    }
+
+    .input-field-container input::placeholder {
+      color: var(--md-sys-color-outline);
+    }
+
+    .input-field-container input:focus {
+      outline: none;
+      border-color: var(--md-sys-color-primary);
+      background: var(--md-sys-color-surface-container-high);
+      box-shadow: 0 0 0 2px rgba(168, 199, 250, 0.2);
+    }
+
+    .input-field-container .material-icons-round {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--md-sys-color-outline);
+      font-size: 20px;
+    }
+
+    /* M3 Filled Button */
+    .btn-primary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 1rem 1.5rem;
+      border: none;
+      border-radius: var(--md-sys-shape-corner-large);
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      font-family: 'Heebo', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      min-width: 100px;
+    }
+
+    .btn-primary:hover {
+      background: #b8d4ff;
+      box-shadow: 0 4px 12px rgba(168, 199, 250, 0.3);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-outline);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-primary .material-icons-round {
+      font-size: 20px;
+    }
+
+    /* Files Sidebar */
+    .files-container {
+      flex: 0 0 320px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .files-list {
+      flex: 1;
+      padding: 1rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 1rem;
+      background: var(--md-sys-color-surface-container);
+      border-radius: var(--md-sys-shape-corner-medium);
+      transition: all var(--transition-fast);
+      cursor: pointer;
+    }
+
+    .file-item:hover {
+      background: var(--md-sys-color-surface-container-high);
+      transform: translateX(-4px);
+    }
+
+    .file-icon {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--md-sys-color-primary-container);
+      border-radius: var(--md-sys-shape-corner-small);
+    }
+
+    .file-icon .material-icons-round {
+      font-size: 20px;
+      color: var(--md-sys-color-on-primary-container);
+    }
+
+    .file-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .file-name {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-meta {
+      font-size: 0.8rem;
+      color: var(--md-sys-color-on-surface-variant);
+      margin-top: 2px;
+    }
+
+    .file-download {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      border-radius: 50%;
+      color: var(--md-sys-color-primary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      text-decoration: none;
+    }
+
+    .file-download:hover {
+      background: var(--md-sys-color-primary-container);
+    }
+
+    .no-files {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1rem;
+      text-align: center;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .no-files .material-icons-round {
+      font-size: 48px;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    .no-files p {
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    /* Loading Spinner */
+    .loading-spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--md-sys-color-on-primary);
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Screenshot Preview */
+    .screenshot-preview {
+      max-width: 100%;
+      border-radius: var(--md-sys-shape-corner-medium);
+      margin-top: 0.5rem;
+    }
+
+    /* Progress Indicator */
+    .progress-container {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--glass-border);
+      background: rgba(17, 19, 24, 0.3);
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: var(--md-sys-color-surface-container-high);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--md-sys-color-primary), var(--md-sys-color-tertiary));
+      border-radius: 2px;
+      transition: width var(--transition-medium);
+    }
+
+    .progress-text {
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--md-sys-color-on-surface-variant);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Data Table */
+    .data-table-container {
+      width: 100%;
+      overflow-x: auto;
+      margin: 0.5rem 0;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      text-align: right;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+
+    .data-table th {
+      background: var(--md-sys-color-surface-container);
+      color: var(--md-sys-color-primary);
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+    }
+
+    .data-table tr:hover {
+      background: var(--md-sys-color-surface-container-low);
+    }
+
+    .data-table td {
+      color: var(--md-sys-color-on-surface);
+    }
+
+    .table-note {
+      text-align: center;
+      padding: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--md-sys-color-on-surface-variant);
+      font-style: italic;
+    }
+
+    /* Message with table needs more width */
+    .message.assistant:has(.data-table-container) {
+      max-width: 95%;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      main {
+        flex-direction: column;
+      }
+
+      .files-container {
+        flex: 0 0 200px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 1rem;
+      }
+
+      main {
+        padding: 1rem;
+        gap: 1rem;
+      }
+
+      .floating-title {
+        padding: 0.75rem 1rem;
+      }
+
+      .messages {
+        padding: 1rem;
+      }
+
+      .input-area {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-title">
+      <span class="material-icons-round">smart_toy</span>
+      <div>
+        <h1>סוכן איסוף מידע</h1>
+        <span class="header-subtitle">גלישה חכמה באתרים בעברית</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="gdrive-btn" id="gdriveBtn" title="התחבר ל-Google Drive">
+        <span class="material-icons-round">cloud</span>
+        <span id="gdriveBtnText">Google Drive</span>
+      </button>
+      <div class="status-indicator">
+        <span class="status-dot"></span>
+        <span>מוכן לעבודה</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="chat-container glass-card">
+      <div class="floating-title">
+        <span class="material-icons-round">forum</span>
+        <h2>שיחה עם הסוכן</h2>
+      </div>
+
+      <div class="messages" id="messages">
+        <div class="message assistant">שלום! אני סוכן AI לאיסוף מידע מאתרים.
+
+ספר לי מה אתה מחפש - תן לי כתובת של אתר והסבר מה לאסוף, או בקש ממני לחקור נושא מסוים ואשאל אותך שאלות מנחות כדי להבין בדיוק מה אתה צריך.</div>
+      </div>
+
+      <div class="progress-container" id="progress" style="display: none;">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+        <div class="progress-text">
+          <span class="material-icons-round" style="font-size: 16px;">autorenew</span>
+          <span id="progressText">מעבד...</span>
+        </div>
+      </div>
+
+      <div class="input-area">
+        <div class="input-wrapper">
+          <div class="url-field-container">
+            <input type="url" id="urlInput" placeholder="הדבק כתובת URL (אופציונלי)" dir="ltr" />
+            <span class="material-icons-round">link</span>
+          </div>
+          <div class="input-row">
+            <div class="input-field-container">
+              <input type="text" id="input" placeholder="מה תרצה לעשות? לדוגמה: חלץ את כל הבקשות מהטבלה..." />
+              <span class="material-icons-round">search</span>
+            </div>
+            <button class="btn-primary" id="send">
+              <span class="material-icons-round">send</span>
+              <span>שלח</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="files-container glass-card">
+      <div class="floating-title">
+        <span class="material-icons-round">folder_open</span>
+        <h2>קבצים שנאספו</h2>
+      </div>
+
+      <div class="files-list" id="files">
+        <div class="no-files">
+          <span class="material-icons-round">cloud_download</span>
+          <p>עדיין אין קבצים.<br>התחל לאסוף מידע כדי לייצר קבצים.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const messagesEl = document.getElementById('messages');
+    const inputEl = document.getElementById('input');
+    const urlInputEl = document.getElementById('urlInput');
+    const sendBtn = document.getElementById('send');
+    const filesEl = document.getElementById('files');
+    const progressEl = document.getElementById('progress');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+
+    let isProcessing = false;
+
+    // מיפוי שמות כלים לעברית
+    const toolNames = {
+      'navigate_to_url': 'ניווט לאתר',
+      'extract_content': 'חילוץ מידע',
+      'click_element': 'לחיצה על אלמנט',
+      'fill_form': 'מילוי טופס',
+      'scroll_page': 'גלילה',
+      'take_screenshot': 'צילום מסך',
+      'get_page_text': 'קריאת טקסט הדף',
+      'get_page_links': 'איסוף קישורים',
+      'observe_page': 'סקירת הדף',
+      'save_report': 'שמירת דוח',
+      'ask_user': 'שאלה למשתמש'
+    };
+
+    // פורמט קריא לפרמטרים של כלי
+    function formatToolParams(tool, input) {
+      try {
+        const params = typeof input === 'string' ? JSON.parse(input) : input;
+
+        switch (tool) {
+          case 'navigate_to_url':
+            return `כתובת: ${params.url}`;
+          case 'extract_content':
+            return `מחפש: "${params.query}"`;
+          case 'click_element':
+            return `לוחץ על: "${params.description}"`;
+          case 'fill_form':
+            return `שדה: "${params.field}" ← ערך: "${params.value}"`;
+          case 'scroll_page':
+            return params.direction === 'down' ? 'גלילה למטה' : 'גלילה למעלה';
+          case 'take_screenshot':
+            return params.filename ? `שם: ${params.filename}` : 'צילום מסך';
+          case 'save_report':
+            return `קובץ: ${params.filename}`;
+          case 'get_page_text':
+          case 'get_page_links':
+          case 'observe_page':
+            return '';
+          default:
+            return '';
+        }
+      } catch {
+        return '';
+      }
+    }
+
+    // עיצוב מידע מובנה (מערך של אובייקטים) לטבלה
+    function formatStructuredData(data) {
+      if (!Array.isArray(data) || data.length === 0) return null;
+
+      // בדיקה שזה מערך של אובייקטים
+      if (typeof data[0] !== 'object') return null;
+
+      const keys = Object.keys(data[0]);
+      if (keys.length === 0) return null;
+
+      // מיפוי שמות שדות לעברית
+      const fieldNames = {
+        'name': 'שם',
+        'title': 'כותרת',
+        'status': 'סטטוס',
+        'date': 'תאריך',
+        'price': 'מחיר',
+        'url': 'קישור',
+        'description': 'תיאור',
+        'address': 'כתובת',
+        'phone': 'טלפון',
+        'email': 'אימייל',
+        'project': 'פרויקט',
+        'type': 'סוג',
+        'location': 'מיקום',
+        'number': 'מספר',
+        'id': 'מזהה'
+      };
+
+      let html = '<div class="data-table-container"><table class="data-table">';
+      html += '<thead><tr>';
+      keys.forEach(key => {
+        const displayName = fieldNames[key.toLowerCase()] || key;
+        html += `<th>${escapeHtml(displayName)}</th>`;
+      });
+      html += '</tr></thead><tbody>';
+
+      data.slice(0, 20).forEach(row => { // מגביל ל-20 שורות
+        html += '<tr>';
+        keys.forEach(key => {
+          let value = row[key];
+          if (typeof value === 'object') value = JSON.stringify(value);
+          if (value === null || value === undefined) value = '-';
+          html += `<td>${escapeHtml(String(value))}</td>`;
+        });
+        html += '</tr>';
+      });
+
+      html += '</tbody></table>';
+      if (data.length > 20) {
+        html += `<div class="table-note">מציג 20 מתוך ${data.length} רשומות</div>`;
+      }
+      html += '</div>';
+
+      return html;
+    }
+
+    // ניסיון לעצב תוכן JSON כטבלה אם אפשר
+    function formatResponseContent(content) {
+      // בדיקה אם זה JSON עם מערך של נתונים
+      try {
+        const parsed = JSON.parse(content);
+        if (Array.isArray(parsed) && parsed.length > 0 && typeof parsed[0] === 'object') {
+          return formatStructuredData(parsed);
+        }
+        // אם זה אובייקט עם מפתח שמכיל מערך
+        if (typeof parsed === 'object') {
+          for (const key of Object.keys(parsed)) {
+            if (Array.isArray(parsed[key]) && parsed[key].length > 0 && typeof parsed[key][0] === 'object') {
+              return formatStructuredData(parsed[key]);
+            }
+          }
+        }
+      } catch {
+        // לא JSON, מחזיר null
+      }
+      return null;
+    }
+
+    function addMessage(content, type, icon = null, toolInfo = null) {
+      const div = document.createElement('div');
+      div.className = `message ${type}`;
+
+      if (type === 'tool' && toolInfo) {
+        const hebrewName = toolNames[toolInfo.tool] || toolInfo.tool;
+        const params = formatToolParams(toolInfo.tool, toolInfo.input);
+        const displayText = params ? `${hebrewName}: ${params}` : hebrewName;
+        div.innerHTML = `<span class="material-icons-round">${icon}</span>${escapeHtml(displayText)}`;
+      } else if (type === 'tool' && icon) {
+        div.innerHTML = `<span class="material-icons-round">${icon}</span>${escapeHtml(content)}`;
+      } else if (type === 'assistant') {
+        // ניסיון לעצב תוכן מובנה
+        const formattedTable = formatResponseContent(content);
+        if (formattedTable) {
+          div.innerHTML = formattedTable;
+        } else {
+          div.textContent = content;
+        }
+      } else {
+        div.textContent = content;
+      }
+
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function getFileIcon(filename) {
+      const ext = filename.split('.').pop().toLowerCase();
+      switch (ext) {
+        case 'json': return 'data_object';
+        case 'csv': return 'table_chart';
+        case 'txt': return 'description';
+        case 'png':
+        case 'jpg':
+        case 'jpeg': return 'image';
+        default: return 'insert_drive_file';
+      }
+    }
+
+    function updateFiles(files) {
+      if (files.length === 0) {
+        filesEl.innerHTML = `
+          <div class="no-files">
+            <span class="material-icons-round">cloud_download</span>
+            <p>עדיין אין קבצים.<br>התחל לאסוף מידע כדי לייצר קבצים.</p>
+          </div>
+        `;
+        return;
+      }
+
+      filesEl.innerHTML = files.map(f => `
+        <div class="file-item">
+          <div class="file-icon">
+            <span class="material-icons-round">${getFileIcon(f)}</span>
+          </div>
+          <div class="file-info">
+            <div class="file-name">${escapeHtml(f)}</div>
+            <div class="file-meta">קובץ ${f.split('.').pop().toUpperCase()}</div>
+          </div>
+          <a href="/download/${encodeURIComponent(f)}" download class="file-download" title="הורדה">
+            <span class="material-icons-round">download</span>
+          </a>
+        </div>
+      `).join('');
+    }
+
+    async function fetchFiles() {
+      try {
+        const res = await fetch('/files');
+        const files = await res.json();
+        updateFiles(files);
+      } catch (err) {
+        console.error('Failed to fetch files:', err);
+      }
+    }
+
+    function showProgress(show, text = 'מעבד...', percent = 0) {
+      progressEl.style.display = show ? 'block' : 'none';
+      progressText.textContent = text;
+      progressFill.style.width = `${percent}%`;
+    }
+
+    function updateStatus(text, isActive = true) {
+      const statusIndicator = document.querySelector('.status-indicator span:last-child');
+      const statusDot = document.querySelector('.status-dot');
+      statusIndicator.textContent = text;
+      statusDot.style.background = isActive ? 'var(--md-sys-color-success)' : 'var(--md-sys-color-primary)';
+    }
+
+    async function sendMessage() {
+      const instruction = inputEl.value.trim();
+      const url = urlInputEl.value.trim();
+
+      if (!instruction || isProcessing) return;
+
+      // Build the query - if URL is provided, prepend navigation instruction
+      let query = instruction;
+      if (url) {
+        query = `נווט ל ${url} ו${instruction}`;
+      }
+
+      isProcessing = true;
+      sendBtn.disabled = true;
+      sendBtn.innerHTML = '<span class="loading-spinner"></span>';
+      inputEl.value = '';
+      urlInputEl.value = '';
+
+      // Show the user message with URL if provided
+      const displayMessage = url ? `${url}\n${instruction}` : instruction;
+      addMessage(displayMessage, 'user');
+      showProgress(true, 'שולח בקשה...', 10);
+      updateStatus('מעבד בקשה...');
+
+      try {
+        const res = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query })
+        });
+
+        showProgress(true, 'מקבל תשובה...', 50);
+
+        const data = await res.json();
+
+        if (data.toolCalls && data.toolCalls.length > 0) {
+          showProgress(true, 'מבצע פעולות...', 70);
+          data.toolCalls.forEach(tc => {
+            let icon = 'build';
+            if (tc.tool.includes('navigate')) icon = 'explore';
+            else if (tc.tool.includes('extract')) icon = 'content_copy';
+            else if (tc.tool.includes('click')) icon = 'touch_app';
+            else if (tc.tool.includes('screenshot')) icon = 'photo_camera';
+            else if (tc.tool.includes('save')) icon = 'save';
+            else if (tc.tool.includes('scroll')) icon = 'swap_vert';
+            else if (tc.tool.includes('observe')) icon = 'visibility';
+            else if (tc.tool.includes('text')) icon = 'article';
+            else if (tc.tool.includes('links')) icon = 'link';
+            else if (tc.tool.includes('fill')) icon = 'edit';
+
+            addMessage('', 'tool', icon, tc);
+          });
+        }
+
+        showProgress(true, 'מסיים...', 90);
+
+        if (data.question) {
+          addMessage(data.question, 'question');
+        } else {
+          addMessage(data.response, 'assistant');
+        }
+
+        await fetchFiles();
+        showProgress(false);
+
+      } catch (err) {
+        addMessage(`שגיאה: ${err.message}`, 'assistant');
+        showProgress(false);
+      } finally {
+        isProcessing = false;
+        sendBtn.disabled = false;
+        sendBtn.innerHTML = '<span class="material-icons-round">send</span><span>שלח</span>';
+        updateStatus('מוכן לעבודה');
+      }
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    inputEl.addEventListener('keypress', e => {
+      if (e.key === 'Enter') sendMessage();
+    });
+    urlInputEl.addEventListener('keypress', e => {
+      if (e.key === 'Enter') {
+        // Move focus to instruction field if URL is entered but instruction is empty
+        if (urlInputEl.value.trim() && !inputEl.value.trim()) {
+          inputEl.focus();
+        } else {
+          sendMessage();
+        }
+      }
+    });
+
+    // Initial file fetch
+    fetchFiles();
+
+    // === Google Drive Integration ===
+    const gdriveBtn = document.getElementById('gdriveBtn');
+    const gdriveBtnText = document.getElementById('gdriveBtnText');
+    let gdriveConnected = false;
+
+    async function checkGdriveStatus() {
+      try {
+        const res = await fetch('/auth/gdrive/status');
+        const data = await res.json();
+
+        gdriveConnected = data.connected;
+
+        if (data.connected) {
+          gdriveBtn.classList.add('connected');
+          gdriveBtnText.textContent = 'מחובר';
+          gdriveBtn.title = 'לחץ להתנתקות מ-Google Drive';
+        } else if (!data.configured) {
+          gdriveBtn.style.display = 'none'; // Hide if not configured
+        } else {
+          gdriveBtn.classList.remove('connected');
+          gdriveBtnText.textContent = 'Google Drive';
+          gdriveBtn.title = 'התחבר ל-Google Drive';
+        }
+      } catch (err) {
+        console.error('Failed to check Google Drive status:', err);
+      }
+    }
+
+    gdriveBtn.addEventListener('click', async () => {
+      if (gdriveConnected) {
+        // Disconnect
+        if (confirm('האם להתנתק מ-Google Drive?')) {
+          try {
+            await fetch('/auth/gdrive/disconnect', { method: 'POST' });
+            gdriveConnected = false;
+            gdriveBtn.classList.remove('connected');
+            gdriveBtnText.textContent = 'Google Drive';
+            gdriveBtn.title = 'התחבר ל-Google Drive';
+          } catch (err) {
+            console.error('Failed to disconnect:', err);
+          }
+        }
+      } else {
+        // Connect - redirect to OAuth
+        window.location.href = '/auth/gdrive';
+      }
+    });
+
+    // Check for URL params (connection status)
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('gdrive') === 'connected') {
+      addMessage('התחברת בהצלחה ל-Google Drive! עכשיו אני יכול לחפש ולקרוא קבצים מה-Drive שלך.', 'assistant');
+      // Clean URL
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+    if (urlParams.get('error')) {
+      addMessage('שגיאה: ' + decodeURIComponent(urlParams.get('error')), 'assistant');
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    // Check Google Drive status on load
+    checkGdriveStatus();
+  </script>
+</body>
+</html>
