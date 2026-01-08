@@ -52,8 +52,39 @@ import {
   isAuthenticated as gdriveIsAuthenticated
 } from './gdrive.js';
 
+// OneDrive integration
+import {
+  searchFiles as onedriveSearchFiles,
+  searchContent as onedriveSearchContent,
+  bulkSearch as onedriveBulkSearch,
+  readFile as onedriveReadFile,
+  readMultipleFiles as onedriveReadMultiple,
+  listFolder as onedriveListFolder,
+  getRecentFiles as onedriveGetRecent,
+  getFileMetadata as onedriveGetMetadata,
+  createFile as onedriveCreateFile,
+  updateFile as onedriveUpdateFile,
+  deleteFile as onedriveDeleteFile,
+  createFolder as onedriveCreateFolder,
+  copyFile as onedriveCopyFile,
+  moveFile as onedriveMoveFile,
+  shareFile as onedriveShareFile,
+  renameFile as onedriveRenameFile,
+  analyzeDocument as onedriveAnalyzeDocument,
+  isAuthenticated as onedriveIsAuthenticated
+} from './onedrive.js';
+
 // Excel generation
 import { createExcelReport } from './excel.js';
+
+// PDF generation
+import { createPdfReport } from './pdf.js';
+
+// Professional Word template
+import { generateWordDocument } from './templates/wordTemplate.js';
+
+// Planner
+import { planner } from './planner.js';
 
 // Logging system for debugging
 const logger = {
@@ -97,7 +128,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const MAX_TOOL_RESULT_SIZE = 30000;
 
 // משתנה גלובלי לשמירת נתונים גדולים שנאספו
-let collectedLargeData = null;
+// Global variable removed - now using session storage
 
 /**
  * פונקציה לטיפול בתוצאות גדולות - שומרת לזיכרון ומחזירה סיכום
@@ -121,13 +152,16 @@ async function handleLargeResult(result, toolName) {
     return resultStr.slice(0, MAX_TOOL_RESULT_SIZE) + '\n\n... [נחתך - התוכן גדול מדי]';
   }
 
-  // תמיד שמור את הנתונים בזיכרון לשימוש ב-save_report
-  // זה מאפשר לסוכן להשתמש ב-_USE_COLLECTED_DATA_ גם אם התוצאה קטנה
-  collectedLargeData = data;
-  logger.info('SIZE', `Data stored in collectedLargeData`, {
-    resultsCount: data.results?.length || 0,
-    hasResults: !!data.results
-  });
+  // Save data to session storage if available, otherwise just log warning
+  if (result.session) {
+    result.session.collectedData = data;
+    logger.info('SIZE', `Data stored in session.collectedData`, {
+      resultsCount: data.results?.length || 0,
+      hasResults: !!data.results
+    });
+  } else {
+    logger.warn('SIZE', `No session available to store large result data`);
+  }
 
   // אם התוצאה קטנה מספיק, החזר את כל הנתונים
   if (sizeInChars <= MAX_TOOL_RESULT_SIZE) {
@@ -573,15 +607,412 @@ const tools = [
         required: ['title', 'data']
       }
     }
+  },
+  // === Data Analysis Tool ===
+  {
+    type: 'function',
+    function: {
+      name: 'save_pdf',
+      description: 'שמירת דוח כקובץ PDF מעוצב. מתאים להפצה ושיתוף מקצועי.',
+      parameters: {
+        type: 'object',
+        properties: {
+          title: {
+            type: 'string',
+            description: 'כותרת הדוח ושם הקובץ'
+          },
+          data: {
+            type: 'string',
+            description: 'הנתונים בפורמט JSON (מערך אובייקטים) או "_USE_COLLECTED_DATA_" לשימוש בנתונים שנאספו'
+          }
+        },
+        required: ['title', 'data']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'analyze_data',
+      description: 'ניתוח נתונים שנאספו (מיון, סינון, חיפוש תובנות) לפני שמירה. השתמש בזה כדי לענות על שאלות כמו "מי הכי זול?" או "כמה מוצרים יש?"',
+      parameters: {
+        type: 'object',
+        properties: {
+          question: {
+            type: 'string',
+            description: 'השאלה או הניתוח המבוקש (לדוגמה: "מיין לפי מחיר עולה", "כמה תוצאות יש מעל 100 ש"ח?")'
+          }
+        },
+        required: ['question']
+      }
+    }
+  },
+  // === Microsoft OneDrive Tools ===
+  {
+    type: 'function',
+    function: {
+      name: 'onedrive_search_files',
+      description: 'חיפוש קבצים ב-OneDrive לפי שם. מחזיר רשימת קבצים עם פרטים.',
+      parameters: {
+        type: 'object',
+        properties: {
+          query: {
+            type: 'string',
+            description: 'מילות חיפוש לשם הקובץ'
+          },
+          max_results: {
+            type: 'number',
+            description: 'מספר תוצאות מקסימלי (ברירת מחדל: 50)'
+          }
+        },
+        required: ['query']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'onedrive_search_content',
+      description: 'חיפוש בתוכן הקבצים ב-OneDrive (full-text search). מוצא קבצים שמכילים טקסט מסוים.',
+      parameters: {
+        type: 'object',
+        properties: {
+          query: {
+            type: 'string',
+            description: 'הטקסט לחפש בתוך הקבצים'
+          },
+          max_results: {
+            type: 'number',
+            description: 'מספר תוצאות מקסימלי (ברירת מחדל: 50)'
+          }
+        },
+        required: ['query']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'onedrive_bulk_search',
+      description: 'חיפוש מרובה ב-OneDrive - חיפוש מספר מונחים במקביל.',
+      parameters: {
+        type: 'object',
+        properties: {
+          queries: {
+            type: 'array',
+            items: { type: 'string' },
+            description: 'רשימת מונחי חיפוש'
+          },
+          max_results: {
+            type: 'number',
+            description: 'מספר תוצאות מקסימלי לכל חיפוש (ברירת מחדל: 20)'
+          }
+        },
+        required: ['queries']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'onedrive_read_file',
+      description: 'קריאת תוכן קובץ מ-OneDrive. תומך בקבצי טקסט ומסמכי Office.',
+      parameters: {
+        type: 'object',
+        properties: {
+          item_id: {
+            type: 'string',
+            description: 'מזהה הקובץ ב-OneDrive'
+          }
+        },
+        required: ['item_id']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'onedrive_read_multiple_files',
+      description: 'קריאת תוכן מספר קבצים מ-OneDrive בבת אחת.',
+      parameters: {
+        type: 'object',
+        properties: {
+          item_ids: {
+            type: 'array',
+            items: { type: 'string' },
+            description: 'רשימת מזהי קבצים לקריאה'
+          }
+        },
+        required: ['item_ids']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'onedrive_list_folder',
+      description: 'הצגת רשימת קבצים בתיקייה ב-OneDrive.',
+      parameters: {
+        type: 'object',
+        properties: {
+          folder_id: {
+            type: 'string',
+            description: 'מזהה התיקייה (השאר ריק או "root" לתיקייה הראשית)'
+          },
+          max_results: {
+            type: 'number',
+            description: 'מספר תוצאות מקסימלי (ברירת מחדל: 100)'
+          }
+        }
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'onedrive_recent_files',
+      description: 'הצגת הקבצים האחרונים שנערכו ב-OneDrive.',
+      parameters: {
+        type: 'object',
+        properties: {
+          max_results: {
+            type: 'number',
+            description: 'מספר קבצים להציג (ברירת מחדל: 20)'
+          }
+        }
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'onedrive_get_metadata',
+      description: 'קבלת מידע מפורט על קובץ ב-OneDrive.',
+      parameters: {
+        type: 'object',
+        properties: {
+          item_id: {
+            type: 'string',
+            description: 'מזהה הקובץ'
+          }
+        },
+        required: ['item_id']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'onedrive_create_file',
+      description: 'יצירת קובץ חדש ב-OneDrive.',
+      parameters: {
+        type: 'object',
+        properties: {
+          name: {
+            type: 'string',
+            description: 'שם הקובץ (כולל סיומת, לדוגמה: report.txt)'
+          },
+          content: {
+            type: 'string',
+            description: 'תוכן הקובץ'
+          },
+          folder_id: {
+            type: 'string',
+            description: 'מזהה התיקייה ליצירה (ברירת מחדל: root)'
+          }
+        },
+        required: ['name', 'content']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'onedrive_update_file',
+      description: 'עדכון תוכן קובץ קיים ב-OneDrive.',
+      parameters: {
+        type: 'object',
+        properties: {
+          item_id: {
+            type: 'string',
+            description: 'מזהה הקובץ לעדכון'
+          },
+          content: {
+            type: 'string',
+            description: 'התוכן החדש'
+          }
+        },
+        required: ['item_id', 'content']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'onedrive_delete_file',
+      description: 'מחיקת קובץ מ-OneDrive (מועבר לסל המיחזור).',
+      parameters: {
+        type: 'object',
+        properties: {
+          item_id: {
+            type: 'string',
+            description: 'מזהה הקובץ למחיקה'
+          }
+        },
+        required: ['item_id']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'onedrive_create_folder',
+      description: 'יצירת תיקייה חדשה ב-OneDrive.',
+      parameters: {
+        type: 'object',
+        properties: {
+          name: {
+            type: 'string',
+            description: 'שם התיקייה'
+          },
+          parent_id: {
+            type: 'string',
+            description: 'מזהה תיקיית האב (ברירת מחדל: root)'
+          }
+        },
+        required: ['name']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'onedrive_copy_file',
+      description: 'העתקת קובץ למיקום חדש ב-OneDrive.',
+      parameters: {
+        type: 'object',
+        properties: {
+          item_id: {
+            type: 'string',
+            description: 'מזהה הקובץ להעתקה'
+          },
+          dest_folder_id: {
+            type: 'string',
+            description: 'מזהה תיקיית היעד'
+          },
+          new_name: {
+            type: 'string',
+            description: 'שם חדש לקובץ (אופציונלי)'
+          }
+        },
+        required: ['item_id', 'dest_folder_id']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'onedrive_move_file',
+      description: 'העברת קובץ למיקום חדש ב-OneDrive.',
+      parameters: {
+        type: 'object',
+        properties: {
+          item_id: {
+            type: 'string',
+            description: 'מזהה הקובץ להעברה'
+          },
+          dest_folder_id: {
+            type: 'string',
+            description: 'מזהה תיקיית היעד'
+          },
+          new_name: {
+            type: 'string',
+            description: 'שם חדש לקובץ (אופציונלי)'
+          }
+        },
+        required: ['item_id', 'dest_folder_id']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'onedrive_share_file',
+      description: 'יצירת קישור שיתוף לקובץ ב-OneDrive.',
+      parameters: {
+        type: 'object',
+        properties: {
+          item_id: {
+            type: 'string',
+            description: 'מזהה הקובץ לשיתוף'
+          },
+          type: {
+            type: 'string',
+            enum: ['view', 'edit'],
+            description: 'סוג ההרשאה - צפייה או עריכה (ברירת מחדל: view)'
+          },
+          scope: {
+            type: 'string',
+            enum: ['anonymous', 'organization'],
+            description: 'טווח השיתוף - כולם או רק הארגון (ברירת מחדל: anonymous)'
+          }
+        },
+        required: ['item_id']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'onedrive_rename_file',
+      description: 'שינוי שם של קובץ או תיקייה ב-OneDrive.',
+      parameters: {
+        type: 'object',
+        properties: {
+          item_id: {
+            type: 'string',
+            description: 'מזהה הקובץ/תיקייה'
+          },
+          new_name: {
+            type: 'string',
+            description: 'השם החדש'
+          }
+        },
+        required: ['item_id', 'new_name']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'onedrive_analyze_document',
+      description: 'ניתוח מסמך ב-OneDrive - מחזיר מטא-דאטה מפורט ותוכן לניתוח.',
+      parameters: {
+        type: 'object',
+        properties: {
+          item_id: {
+            type: 'string',
+            description: 'מזהה המסמך לניתוח'
+          }
+        },
+        required: ['item_id']
+      }
+    }
   }
 ];
 
 /**
  * Execute a tool call
+ * @param {string} name - Tool name
+ * @param {string|object} args - Tool arguments
+ * @param {object} session - Current user session (for session-scoped data)
  */
-async function executeTool(name, args) {
+async function executeTool(name, args, session = null) {
   const input = typeof args === 'string' ? JSON.parse(args) : args;
   const startTime = Date.now();
+
+  // Use session for tools that need it
+  const currentSession = session;
 
   logger.info('TOOL', `Executing: ${name}`, { input });
 
@@ -654,7 +1085,8 @@ async function executeTool(name, args) {
           totalResults: result.totalResults,
           detailsCollected: result.detailsCollected || 0
         });
-        // טיפול בתוצאות גדולות - שמירה בזיכרון והחזרת סיכום
+        // Result handling with session injection
+        result.session = currentSession;
         return await handleLargeResult(result, 'scrape_paginated_results');
 
       case 'get_detail_from_link':
@@ -674,6 +1106,31 @@ async function executeTool(name, args) {
         });
         return JSON.stringify(result, null, 2);
 
+      case 'analyze_data':
+        if (!currentSession || !currentSession.collectedData) {
+          return JSON.stringify({ error: 'לא נמצאו נתונים לניתוח. עליך לאסוף נתונים קודם.' });
+        }
+
+        // Simple analysis using LLM
+        const analysisPrompt = `
+        נתח את הנתונים הבאים וענה על השאלה: "${input.question}"
+        
+        נתונים (דוגמה של ${currentSession.collectedData.results ? Math.min(5, currentSession.collectedData.results.length) : 0} רשומות מתוך ${currentSession.collectedData.totalResults || 0}):
+        ${JSON.stringify(currentSession.collectedData.results ? currentSession.collectedData.results.slice(0, 5) : currentSession.collectedData, null, 2)}
+        
+        החזר תשובה קצרה ומדויקת. אם זו בקשת מיון או סינון, עליך לציין שהמיון בוצע ולהחזיר את הרשימה הממוינת/מסוננת (עד 5 רשומות להדגמה).
+        `;
+
+        const client = new OpenAI();
+        const analysis = await client.chat.completions.create({
+          model: "gpt-4o",
+          messages: [{ role: "user", content: analysisPrompt }]
+        });
+
+        const analysisResult = analysis.choices[0].message.content;
+        logger.info('TOOL', `Data analyzed`, { question: input.question });
+        return analysisResult;
+
       case 'save_report': {
         logger.info('TOOL', `Saving report`, { title: input.title });
         await fs.mkdir(OUTPUT_DIR, { recursive: true });
@@ -685,11 +1142,14 @@ async function executeTool(name, args) {
         let reportContent = input.content;
         let directData = null; // נתונים ישירים ללא צורך בפרסור
 
-        if (input.content === '_USE_COLLECTED_DATA_' && collectedLargeData) {
-          logger.info('TOOL', `Using collected large data with ${collectedLargeData.results?.length || 0} records`);
-          // שמור את הנתונים ישירות ללא המרה למחרוזת
-          directData = collectedLargeData.results || collectedLargeData;
-          reportContent = JSON.stringify(directData, null, 2);
+        if (input.content === '_USE_COLLECTED_DATA_') {
+          if (currentSession && currentSession.collectedData) {
+            logger.info('TOOL', `Using collected data from session for report`);
+            directData = currentSession.collectedData.results || currentSession.collectedData;
+            reportContent = JSON.stringify(directData, null, 2);
+          } else {
+            return JSON.stringify({ error: 'לא נמצאו נתונים שמורים בזיכרון (session.collectedData is empty)' });
+          }
         }
 
         // פונקציה לניקוי HTML entities
@@ -1492,9 +1952,13 @@ async function executeTool(name, args) {
         logger.info('TOOL', `Saving Excel report`, { title: input.title });
 
         let reportData;
-        if (input.data === '_USE_COLLECTED_DATA_' && collectedLargeData) {
-          logger.info('TOOL', `Using collected large data for Excel`);
-          reportData = collectedLargeData.results || collectedLargeData;
+        if (input.data === '_USE_COLLECTED_DATA_') {
+          if (currentSession && currentSession.collectedData && currentSession.collectedData.results) {
+            logger.info('TOOL', `Using collected data from session for Excel`);
+            reportData = currentSession.collectedData.results;
+          } else {
+            return JSON.stringify({ error: 'לא נמצאו נתונים שמורים בזיכרון (session.collectedData is empty or invalid)' });
+          }
         } else {
           try {
             reportData = JSON.parse(input.data);
@@ -1512,6 +1976,215 @@ async function executeTool(name, args) {
         return JSON.stringify(result, null, 2);
       }
 
+      // === PDF Export Tool ===
+      case 'save_pdf': {
+        logger.info('TOOL', `Saving PDF report`, { title: input.title });
+
+        let reportData;
+        if (input.data === '_USE_COLLECTED_DATA_') {
+          if (currentSession && currentSession.collectedData && currentSession.collectedData.results) {
+            logger.info('TOOL', `Using collected data from session for PDF`);
+            reportData = currentSession.collectedData.results;
+          } else {
+            return JSON.stringify({ error: 'לא נמצאו נתונים שמורים בזיכרון (session.collectedData is empty or invalid)' });
+          }
+        } else {
+          try {
+            reportData = JSON.parse(input.data);
+          } catch {
+            return JSON.stringify({ error: 'הנתונים חייבים להיות בפורמט JSON תקין (מערך אובייקטים)' });
+          }
+        }
+
+        if (!Array.isArray(reportData)) {
+          reportData = [reportData];
+        }
+
+        // Get visible keys (filter out internal keys)
+        const allKeys = reportData.length > 0 ? Object.keys(reportData[0]) : [];
+        const hiddenPatterns = ['_link', '_detailLink', '_dataAvailable', '_instruction', '_notice'];
+        const visibleKeys = allKeys.filter(key =>
+          !hiddenPatterns.some(pattern => key.includes(pattern))
+        );
+
+        try {
+          const filepath = await createPdfReport({
+            title: input.title,
+            data: reportData,
+            visibleKeys
+          });
+
+          const filename = path.basename(filepath);
+          logger.info('TOOL', `PDF report saved`, { filename, records: reportData.length });
+
+          return JSON.stringify({
+            success: true,
+            filename,
+            filepath,
+            records: reportData.length,
+            columns: visibleKeys.length,
+            message: `דוח PDF נשמר בהצלחה: ${filename}`
+          }, null, 2);
+        } catch (pdfError) {
+          logger.error('TOOL', `PDF generation failed`, { error: pdfError.message });
+          return JSON.stringify({ error: `שגיאה ביצירת PDF: ${pdfError.message}` });
+        }
+      }
+
+      // === OneDrive Tools ===
+      case 'onedrive_search_files': {
+        if (!onedriveIsAuthenticated()) {
+          return JSON.stringify({ error: 'לא מחובר ל-OneDrive. יש להתחבר דרך הממשק.' });
+        }
+        result = await onedriveSearchFiles(input.query, { maxResults: input.max_results || 50 });
+        logger.info('TOOL', `OneDrive search complete`, { query: input.query, resultsCount: result.length });
+        return JSON.stringify({ success: true, files: result, count: result.length }, null, 2);
+      }
+
+      case 'onedrive_search_content': {
+        if (!onedriveIsAuthenticated()) {
+          return JSON.stringify({ error: 'לא מחובר ל-OneDrive. יש להתחבר דרך הממשק.' });
+        }
+        result = await onedriveSearchContent(input.query, input.max_results || 50);
+        logger.info('TOOL', `OneDrive content search complete`, { query: input.query, resultsCount: result.length });
+        return JSON.stringify({ success: true, files: result, count: result.length }, null, 2);
+      }
+
+      case 'onedrive_bulk_search': {
+        if (!onedriveIsAuthenticated()) {
+          return JSON.stringify({ error: 'לא מחובר ל-OneDrive. יש להתחבר דרך הממשק.' });
+        }
+        result = await onedriveBulkSearch(input.queries, { maxResults: input.max_results || 20 });
+        logger.info('TOOL', `OneDrive bulk search complete`, { queriesCount: input.queries.length });
+        return JSON.stringify({ success: true, results: result }, null, 2);
+      }
+
+      case 'onedrive_read_file': {
+        if (!onedriveIsAuthenticated()) {
+          return JSON.stringify({ error: 'לא מחובר ל-OneDrive. יש להתחבר דרך הממשק.' });
+        }
+        result = await onedriveReadFile(input.item_id);
+        logger.info('TOOL', `OneDrive file read`, { itemId: input.item_id, contentLength: result.content?.length || 0 });
+        return JSON.stringify(result, null, 2);
+      }
+
+      case 'onedrive_read_multiple_files': {
+        if (!onedriveIsAuthenticated()) {
+          return JSON.stringify({ error: 'לא מחובר ל-OneDrive. יש להתחבר דרך הממשק.' });
+        }
+        result = await onedriveReadMultiple(input.item_ids);
+        logger.info('TOOL', `OneDrive multiple files read`, { filesCount: input.item_ids.length, successCount: result.filter(r => r.success).length });
+        return JSON.stringify({ success: true, files: result }, null, 2);
+      }
+
+      case 'onedrive_list_folder': {
+        if (!onedriveIsAuthenticated()) {
+          return JSON.stringify({ error: 'לא מחובר ל-OneDrive. יש להתחבר דרך הממשק.' });
+        }
+        result = await onedriveListFolder(input.folder_id || 'root', input.max_results || 100);
+        logger.info('TOOL', `OneDrive folder listed`, { folderId: input.folder_id || 'root', filesCount: result.length });
+        return JSON.stringify({ success: true, files: result, count: result.length }, null, 2);
+      }
+
+      case 'onedrive_recent_files': {
+        if (!onedriveIsAuthenticated()) {
+          return JSON.stringify({ error: 'לא מחובר ל-OneDrive. יש להתחבר דרך הממשק.' });
+        }
+        result = await onedriveGetRecent(input.max_results || 20);
+        logger.info('TOOL', `OneDrive recent files`, { count: result.length });
+        return JSON.stringify({ success: true, files: result, count: result.length }, null, 2);
+      }
+
+      case 'onedrive_get_metadata': {
+        if (!onedriveIsAuthenticated()) {
+          return JSON.stringify({ error: 'לא מחובר ל-OneDrive. יש להתחבר דרך הממשק.' });
+        }
+        result = await onedriveGetMetadata(input.item_id);
+        logger.info('TOOL', `OneDrive metadata retrieved`, { itemId: input.item_id });
+        return JSON.stringify({ success: true, metadata: result }, null, 2);
+      }
+
+      case 'onedrive_create_file': {
+        if (!onedriveIsAuthenticated()) {
+          return JSON.stringify({ error: 'לא מחובר ל-OneDrive. יש להתחבר דרך הממשק.' });
+        }
+        result = await onedriveCreateFile(input.name, input.content, input.folder_id || 'root');
+        logger.info('TOOL', `OneDrive file created`, { name: input.name });
+        return JSON.stringify({ success: true, file: result, message: `הקובץ ${input.name} נוצר בהצלחה` }, null, 2);
+      }
+
+      case 'onedrive_update_file': {
+        if (!onedriveIsAuthenticated()) {
+          return JSON.stringify({ error: 'לא מחובר ל-OneDrive. יש להתחבר דרך הממשק.' });
+        }
+        result = await onedriveUpdateFile(input.item_id, input.content);
+        logger.info('TOOL', `OneDrive file updated`, { itemId: input.item_id });
+        return JSON.stringify({ success: true, file: result, message: 'הקובץ עודכן בהצלחה' }, null, 2);
+      }
+
+      case 'onedrive_delete_file': {
+        if (!onedriveIsAuthenticated()) {
+          return JSON.stringify({ error: 'לא מחובר ל-OneDrive. יש להתחבר דרך הממשק.' });
+        }
+        result = await onedriveDeleteFile(input.item_id);
+        logger.info('TOOL', `OneDrive file deleted`, { itemId: input.item_id });
+        return JSON.stringify(result, null, 2);
+      }
+
+      case 'onedrive_create_folder': {
+        if (!onedriveIsAuthenticated()) {
+          return JSON.stringify({ error: 'לא מחובר ל-OneDrive. יש להתחבר דרך הממשק.' });
+        }
+        result = await onedriveCreateFolder(input.name, input.parent_id || 'root');
+        logger.info('TOOL', `OneDrive folder created`, { name: input.name });
+        return JSON.stringify({ success: true, folder: result, message: `התיקייה ${input.name} נוצרה בהצלחה` }, null, 2);
+      }
+
+      case 'onedrive_copy_file': {
+        if (!onedriveIsAuthenticated()) {
+          return JSON.stringify({ error: 'לא מחובר ל-OneDrive. יש להתחבר דרך הממשק.' });
+        }
+        result = await onedriveCopyFile(input.item_id, input.dest_folder_id, input.new_name);
+        logger.info('TOOL', `OneDrive file copied`, { itemId: input.item_id, destFolderId: input.dest_folder_id });
+        return JSON.stringify(result, null, 2);
+      }
+
+      case 'onedrive_move_file': {
+        if (!onedriveIsAuthenticated()) {
+          return JSON.stringify({ error: 'לא מחובר ל-OneDrive. יש להתחבר דרך הממשק.' });
+        }
+        result = await onedriveMoveFile(input.item_id, input.dest_folder_id, input.new_name);
+        logger.info('TOOL', `OneDrive file moved`, { itemId: input.item_id, destFolderId: input.dest_folder_id });
+        return JSON.stringify({ success: true, file: result, message: 'הקובץ הועבר בהצלחה' }, null, 2);
+      }
+
+      case 'onedrive_share_file': {
+        if (!onedriveIsAuthenticated()) {
+          return JSON.stringify({ error: 'לא מחובר ל-OneDrive. יש להתחבר דרך הממשק.' });
+        }
+        result = await onedriveShareFile(input.item_id, input.type || 'view', input.scope || 'anonymous');
+        logger.info('TOOL', `OneDrive file shared`, { itemId: input.item_id, type: input.type });
+        return JSON.stringify(result, null, 2);
+      }
+
+      case 'onedrive_rename_file': {
+        if (!onedriveIsAuthenticated()) {
+          return JSON.stringify({ error: 'לא מחובר ל-OneDrive. יש להתחבר דרך הממשק.' });
+        }
+        result = await onedriveRenameFile(input.item_id, input.new_name);
+        logger.info('TOOL', `OneDrive file renamed`, { itemId: input.item_id, newName: input.new_name });
+        return JSON.stringify({ success: true, file: result, message: `השם שונה ל-${input.new_name}` }, null, 2);
+      }
+
+      case 'onedrive_analyze_document': {
+        if (!onedriveIsAuthenticated()) {
+          return JSON.stringify({ error: 'לא מחובר ל-OneDrive. יש להתחבר דרך הממשק.' });
+        }
+        result = await onedriveAnalyzeDocument(input.item_id);
+        logger.info('TOOL', `OneDrive document analyzed`, { itemId: input.item_id });
+        return JSON.stringify({ success: true, analysis: result }, null, 2);
+      }
+
       default:
         logger.warn('TOOL', `Unknown tool: ${name}`);
         throw new Error(`כלי לא מוכר: ${name}`);
@@ -1526,10 +2199,32 @@ async function executeTool(name, args) {
 /**
  * Run the agent with the given query
  */
-export async function runAgent(query, conversationHistory = []) {
+export async function runAgent(userRequest, session) {
   const client = new OpenAI();
 
+  // 1. Planner Step: Check if we need a plan?
+  let planContext = "";
+  if (!session.history || session.history.length === 0) {
+    // Only plan on first message or if specifically asked
+    try {
+      const planResult = await planner.analyzeRequest(userRequest);
+      if (planResult.needsPlan) {
+        logger.info('AGENT', `Planner generated a plan`, { plan: planResult.plan });
+        planContext = `
+IMPORTANT: A plan has been generated for this task. You MUST follow these steps in order:
+${planResult.plan.map((step, i) => `${i + 1}. ${step}`).join('\n')}
+
+Report your progress on this plan.
+`;
+      }
+    } catch (e) {
+      logger.warn('AGENT', `Planner failed`, { error: e.message });
+    }
+  }
+
   const systemPrompt = `אתה סוכן AI לאיסוף מידע מאתרים בעברית.
+
+${planContext}
 
 התפקיד שלך:
 1. לעזור למשתמשים לאסוף מידע מאתרים
@@ -1543,6 +2238,7 @@ export async function runAgent(query, conversationHistory = []) {
 - לחיצה על אלמנטים וניווט בין דפים
 - גלילה לראות יותר תוכן
 - צילום מסך
+- analyze_data: ניתוח נתונים שנאספו (חובה להשתמש בזה אם המשתמש מבקש ניתוח, מיון או סינון של התוצאות!)
 
 יכולות מתקדמות:
 - analyze_form_fields: ניתוח שדות טופס בדף
@@ -1569,6 +2265,7 @@ export async function runAgent(query, conversationHistory = []) {
 6. היה יעיל - השתמש בכלים המתקדמים כשיש הרבה תוצאות
 7. אם אלמנט לא קיים בדף - אל תנסה לפעול עליו! עבוד עם מה שיש
 8. כשיש הרבה עמודי תוצאות - השתמש ב-scrape_paginated_results במקום לעבור ידנית
+9. אם המשתמש מבקש "הכי זול", "מיין", "כמה יש" - השתמש בכלי analyze_data!
 
 כשהמשתמש שואל על מחקר או נושא כללי (לא URL ספציפי), שאל אותו:
 - מה בדיוק מעניין אותו?
@@ -1585,17 +2282,46 @@ export async function runAgent(query, conversationHistory = []) {
 ]
 זה יאפשר יצירת טבלה מסודרת במסמך Word.`;
 
-  const messages = [
-    { role: 'system', content: systemPrompt },
-    ...conversationHistory,
-    { role: 'user', content: query }
-  ];
+  const messages = session.history || [];
+
+  // Smart history trimming - preserve tool call chains to prevent 400 errors
+  // OpenAI requires: assistant message with tool_calls must be followed by tool messages
+  // So we can only safely trim at user message boundaries
+  const MAX_HISTORY_MESSAGES = 40; // Allow more messages since we trim safely
+
+  if (messages.length > MAX_HISTORY_MESSAGES) {
+    // Find safe trim point: look for user messages from the start
+    let safeTrimIndex = 0;
+    const targetLength = 20; // Keep last 20 messages
+
+    for (let i = 0; i < messages.length - targetLength; i++) {
+      // Only trim at user message boundaries (safe point)
+      if (messages[i].role === 'user') {
+        // Make sure the next message after this user message is not a 'tool' message
+        // (which would indicate we're in the middle of a sequence)
+        if (i + 1 < messages.length && messages[i + 1].role !== 'tool') {
+          safeTrimIndex = i + 1;
+        }
+      }
+    }
+
+    if (safeTrimIndex > 0) {
+      messages.splice(0, safeTrimIndex);
+      console.log(`[History] Trimmed ${safeTrimIndex} messages, kept ${messages.length}`);
+    }
+  }
+
+  // Add user message
+  messages.push({ role: 'user', content: userRequest });
 
   const toolCallsLog = [];
   let finalResponse = '';
   let questionToAsk = null;
 
-  logger.info('AGENT', `Starting agent run`, { query, historyLength: conversationHistory.length });
+  // Inject session into tools execution context
+  const currentSession = session;
+
+  logger.info('AGENT', `Starting agent run`, { query: userRequest, historyLength: messages.length });
 
   try {
     // Initialize browser
@@ -1653,7 +2379,7 @@ export async function runAgent(query, conversationHistory = []) {
 
           let result;
           try {
-            result = await executeTool(name, args);
+            result = await executeTool(name, args, currentSession);
 
             // Check if this is a question for the user
             try {
@@ -1711,6 +2437,7 @@ export async function runAgent(query, conversationHistory = []) {
 
 /**
  * Get list of saved files (sorted by newest first)
+ * Returns objects with: name, mtime, size, source ('agent' or 'user')
  */
 export async function getOutputFiles() {
   try {
@@ -1718,18 +2445,46 @@ export async function getOutputFiles() {
     const files = await fs.readdir(OUTPUT_DIR, { withFileTypes: true });
 
     const result = [];
+
     for (const file of files) {
       if (file.isFile() && !file.name.startsWith('.')) {
+        // Agent-created files in root
         const filePath = path.join(OUTPUT_DIR, file.name);
         const stats = await fs.stat(filePath);
-        result.push({ name: file.name, mtime: stats.mtime.getTime() });
+        result.push({
+          name: file.name,
+          mtime: stats.mtime.getTime(),
+          size: stats.size,
+          source: 'agent'
+        });
       } else if (file.isDirectory() && file.name === 'screenshots') {
+        // Screenshots (agent-created)
         const screenshots = await fs.readdir(path.join(OUTPUT_DIR, 'screenshots'));
         for (const ss of screenshots) {
           if (!ss.startsWith('.')) {
             const ssPath = path.join(OUTPUT_DIR, 'screenshots', ss);
             const stats = await fs.stat(ssPath);
-            result.push({ name: `screenshots/${ss}`, mtime: stats.mtime.getTime() });
+            result.push({
+              name: `screenshots/${ss}`,
+              mtime: stats.mtime.getTime(),
+              size: stats.size,
+              source: 'agent'
+            });
+          }
+        }
+      } else if (file.isDirectory() && file.name === 'uploads') {
+        // User uploads
+        const uploads = await fs.readdir(path.join(OUTPUT_DIR, 'uploads'));
+        for (const up of uploads) {
+          if (!up.startsWith('.')) {
+            const upPath = path.join(OUTPUT_DIR, 'uploads', up);
+            const stats = await fs.stat(upPath);
+            result.push({
+              name: `uploads/${up}`,
+              mtime: stats.mtime.getTime(),
+              size: stats.size,
+              source: 'user'
+            });
           }
         }
       }
@@ -1738,8 +2493,7 @@ export async function getOutputFiles() {
     // Sort by modification time (newest first)
     result.sort((a, b) => b.mtime - a.mtime);
 
-    // Return only file names
-    return result.map(f => f.name);
+    return result;
   } catch {
     return [];
   }

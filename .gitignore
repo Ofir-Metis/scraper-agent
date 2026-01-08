@@ -16,6 +16,9 @@ gdrive-tokens.json
 google-credentials.json
 google-token.json
 
+# Microsoft OneDrive tokens
+onedrive-token.json
+
 # Internal planning docs
 PLAN.md
 IMPLEMENTATION_PLAN.md

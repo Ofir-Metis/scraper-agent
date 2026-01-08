@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>עיצוב 1: פאנל ארטיפקטים | סוכן AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <style>
+        :root {
+            /* M3 Dark Theme Colors */
+            --md-sys-color-primary: #A8C7FA;
+            --md-sys-color-on-primary: #062E6F;
+            --md-sys-color-primary-container: #284777;
+            --md-sys-color-secondary: #BEC6DC;
+            --md-sys-color-tertiary: #DEBCF9;
+            --md-sys-color-error: #FFB4AB;
+            --md-sys-color-success: #7DD491;
+            --md-sys-color-background: #111318;
+            --md-sys-color-surface: #1D2024;
+            --md-sys-color-surface-variant: #44474E;
+            --md-sys-color-on-surface: #E2E2E6;
+            --md-sys-color-on-surface-variant: #C4C6D0;
+            --md-sys-color-outline: #8E9099;
+
+            /* Glass Effect */
+            --glass-bg: rgba(29, 32, 36, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-blur: blur(20px);
+
+            /* Spacing */
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+
+            /* Border Radius */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Heebo', sans-serif;
+            background: linear-gradient(135deg, #0a0c10 0%, #1a1d24 50%, #0d1117 100%);
+            color: var(--md-sys-color-on-surface);
+            min-height: 100vh;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        /* App Container */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--spacing-md) var(--spacing-lg);
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            border-bottom: 1px solid var(--glass-border);
+            gap: var(--spacing-md);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-tertiary));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--md-sys-color-on-primary);
+        }
+
+        .logo-text h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-tertiary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-text span {
+            font-size: 0.75rem;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            padding: var(--spacing-xs) var(--spacing-md);
+            background: rgba(125, 212, 145, 0.15);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--md-sys-color-success);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--md-sys-color-success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .cloud-btn {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--md-sys-color-surface-variant);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            color: var(--md-sys-color-on-surface);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .cloud-btn:hover {
+            background: var(--md-sys-color-primary-container);
+        }
+
+        .cloud-btn.connected {
+            background: rgba(125, 212, 145, 0.15);
+            border-color: var(--md-sys-color-success);
+            color: var(--md-sys-color-success);
+        }
+
+        /* Main Layout */
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Artifacts Panel (Right in RTL = Left visually) */
+        .artifacts-panel {
+            width: 380px;
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            border-left: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            transition: width 0.3s ease;
+        }
+
+        .artifacts-panel.collapsed {
+            width: 48px;
+        }
+
+        .artifacts-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--spacing-md);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .artifacts-title {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            font-weight: 500;
+        }
+
+        .collapse-btn {
+            background: none;
+            border: none;
+            color: var(--md-sys-color-on-surface-variant);
+            cursor: pointer;
+            padding: var(--spacing-xs);
+            border-radius: var(--radius-sm);
+            transition: all 0.2s;
+        }
+
+        .collapse-btn:hover {
+            background: var(--md-sys-color-surface-variant);
+        }
+
+        .artifacts-tabs {
+            display: flex;
+            padding: var(--spacing-sm);
+            gap: var(--spacing-xs);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .artifact-tab {
+            flex: 1;
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: transparent;
+            border: none;
+            border-radius: var(--radius-sm);
+            color: var(--md-sys-color-on-surface-variant);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .artifact-tab.active {
+            background: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-primary);
+        }
+
+        .artifact-tab:hover:not(.active) {
+            background: var(--md-sys-color-surface-variant);
+        }
+
+        .artifacts-content {
+            flex: 1;
+            overflow: auto;
+            padding: var(--spacing-md);
+        }
+
+        .artifact-preview {
+            background: var(--md-sys-color-surface);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .artifact-preview-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--md-sys-color-surface-variant);
+            font-size: 0.85rem;
+        }
+
+        .artifact-preview-content {
+            padding: var(--spacing-md);
+            max-height: 400px;
+            overflow: auto;
+        }
+
+        /* Data Table in Artifact */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: var(--spacing-sm) var(--spacing-md);
+            text-align: right;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .data-table th {
+            background: var(--md-sys-color-surface-variant);
+            font-weight: 500;
+            color: var(--md-sys-color-primary);
+            position: sticky;
+            top: 0;
+        }
+
+        .data-table tr:hover {
+            background: rgba(168, 199, 250, 0.05);
+        }
+
+        .artifact-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-md);
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .artifact-action-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-xs);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--md-sys-color-surface-variant);
+            border: none;
+            border-radius: var(--radius-sm);
+            color: var(--md-sys-color-on-surface);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .artifact-action-btn:hover {
+            background: var(--md-sys-color-primary-container);
+        }
+
+        .artifact-action-btn.primary {
+            background: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-lg);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+
+        .message {
+            max-width: 85%;
+            animation: messageIn 0.3s ease;
+        }
+
+        @keyframes messageIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            align-self: flex-start;
+        }
+
+        .message.assistant {
+            align-self: flex-end;
+        }
+
+        .message-bubble {
+            padding: var(--spacing-md);
+            border-radius: var(--radius-lg);
+            position: relative;
+        }
+
+        .message.user .message-bubble {
+            background: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+            border-bottom-right-radius: var(--spacing-xs);
+        }
+
+        .message.assistant .message-bubble {
+            background: var(--md-sys-color-surface-variant);
+            color: var(--md-sys-color-on-surface);
+            border-bottom-left-radius: var(--spacing-xs);
+        }
+
+        .message-meta {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-xs);
+            font-size: 0.75rem;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        /* Tool Execution Card */
+        .tool-card {
+            background: var(--md-sys-color-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            max-width: 90%;
+            align-self: center;
+        }
+
+        .tool-header {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-sm);
+            color: var(--md-sys-color-tertiary);
+            font-size: 0.9rem;
+        }
+
+        .tool-steps {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+        }
+
+        .tool-step {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            font-size: 0.85rem;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        .tool-step .material-icons-round {
+            font-size: 18px;
+            color: var(--md-sys-color-success);
+        }
+
+        .tool-step.pending .material-icons-round {
+            color: var(--md-sys-color-outline);
+        }
+
+        .tool-step.running .material-icons-round {
+            color: var(--md-sys-color-primary);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* File Card in Message */
+        .file-card {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md);
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: var(--radius-md);
+            margin-top: var(--spacing-sm);
+        }
+
+        .file-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--md-sys-color-primary-container);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--md-sys-color-primary);
+        }
+
+        .file-info {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .file-size {
+            font-size: 0.8rem;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        .file-actions {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+
+        .file-action-btn {
+            padding: var(--spacing-sm);
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: var(--radius-sm);
+            color: var(--md-sys-color-on-surface);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .file-action-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Upload Panel */
+        .upload-panel {
+            width: 320px;
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .upload-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--spacing-md);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .upload-title {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            font-weight: 500;
+        }
+
+        .drop-zone {
+            margin: var(--spacing-md);
+            padding: var(--spacing-xl);
+            border: 2px dashed var(--md-sys-color-outline);
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--spacing-md);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            border-color: var(--md-sys-color-primary);
+            background: rgba(168, 199, 250, 0.05);
+        }
+
+        .drop-zone.drag-over {
+            transform: scale(1.02);
+        }
+
+        .drop-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--md-sys-color-surface-variant);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--md-sys-color-primary);
+        }
+
+        .drop-text {
+            color: var(--md-sys-color-on-surface-variant);
+            font-size: 0.9rem;
+        }
+
+        .drop-text strong {
+            color: var(--md-sys-color-primary);
+        }
+
+        .supported-formats {
+            display: flex;
+            gap: var(--spacing-xs);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .format-badge {
+            padding: 2px var(--spacing-sm);
+            background: var(--md-sys-color-surface-variant);
+            border-radius: 12px;
+            font-size: 0.7rem;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        /* Upload Progress */
+        .upload-progress {
+            margin: 0 var(--spacing-md);
+            padding: var(--spacing-md);
+            background: var(--md-sys-color-surface);
+            border-radius: var(--radius-md);
+            display: none;
+        }
+
+        .upload-progress.active {
+            display: block;
+        }
+
+        .upload-file-info {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .upload-progress-bar {
+            height: 4px;
+            background: var(--md-sys-color-surface-variant);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .upload-progress-fill {
+            height: 100%;
+            background: var(--md-sys-color-primary);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        .upload-progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--md-sys-color-on-surface-variant);
+            margin-top: var(--spacing-xs);
+        }
+
+        /* Recent Files */
+        .recent-files {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-md);
+        }
+
+        .recent-files-title {
+            font-size: 0.85rem;
+            color: var(--md-sys-color-on-surface-variant);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .recent-file-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .recent-file-item:hover {
+            background: var(--md-sys-color-surface-variant);
+        }
+
+        .recent-file-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--md-sys-color-surface-variant);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        .recent-file-icon.xlsx { background: rgba(34, 197, 94, 0.2); color: #22c55e; }
+        .recent-file-icon.docx { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+        .recent-file-icon.pdf { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        .recent-file-icon.png { background: rgba(168, 85, 247, 0.2); color: #a855f7; }
+
+        .recent-file-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .recent-file-name {
+            font-size: 0.85rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .recent-file-meta {
+            font-size: 0.75rem;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: var(--spacing-md) var(--spacing-lg);
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .input-container {
+            display: flex;
+            align-items: flex-end;
+            gap: var(--spacing-sm);
+            background: var(--md-sys-color-surface);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-sm);
+            border: 1px solid var(--glass-border);
+            transition: all 0.2s;
+        }
+
+        .input-container:focus-within {
+            border-color: var(--md-sys-color-primary);
+            box-shadow: 0 0 0 2px rgba(168, 199, 250, 0.2);
+        }
+
+        .attach-btn {
+            padding: var(--spacing-sm);
+            background: none;
+            border: none;
+            color: var(--md-sys-color-on-surface-variant);
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s;
+        }
+
+        .attach-btn:hover {
+            background: var(--md-sys-color-surface-variant);
+            color: var(--md-sys-color-primary);
+        }
+
+        .input-fields {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+        }
+
+        .url-input,
+        .message-input {
+            background: none;
+            border: none;
+            color: var(--md-sys-color-on-surface);
+            font-family: inherit;
+            font-size: 1rem;
+            resize: none;
+            outline: none;
+            width: 100%;
+        }
+
+        .url-input {
+            font-size: 0.85rem;
+            color: var(--md-sys-color-primary);
+            direction: ltr;
+            text-align: right;
+            padding: var(--spacing-xs) 0;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .url-input::placeholder,
+        .message-input::placeholder {
+            color: var(--md-sys-color-outline);
+        }
+
+        .message-input {
+            min-height: 24px;
+            max-height: 120px;
+            padding: var(--spacing-sm) 0;
+        }
+
+        .send-btn {
+            padding: var(--spacing-md);
+            background: var(--md-sys-color-primary);
+            border: none;
+            border-radius: 50%;
+            color: var(--md-sys-color-on-primary);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(168, 199, 250, 0.3);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-md);
+            color: var(--md-sys-color-on-surface-variant);
+            font-size: 0.9rem;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: var(--md-sys-color-primary);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-4px); opacity: 1; }
+        }
+
+        /* Code Block */
+        .code-block {
+            background: #0d1117;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        .code-content {
+            padding: var(--spacing-md);
+            overflow-x: auto;
+        }
+
+        .code-content code {
+            color: #e6edf3;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .artifacts-panel {
+                width: 320px;
+            }
+            .upload-panel {
+                width: 280px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .artifacts-panel,
+            .upload-panel {
+                position: fixed;
+                top: 0;
+                bottom: 0;
+                z-index: 100;
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+            }
+
+            .artifacts-panel {
+                right: 0;
+                width: 100%;
+                max-width: 400px;
+            }
+
+            .upload-panel {
+                left: 0;
+                width: 100%;
+                max-width: 400px;
+                transform: translateX(-100%);
+            }
+
+            .artifacts-panel.open,
+            .upload-panel.open {
+                transform: translateX(0);
+            }
+        }
+
+        /* Design Label */
+        .design-label {
+            position: fixed;
+            top: var(--spacing-md);
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--md-sys-color-tertiary);
+            color: var(--md-sys-color-on-primary);
+            padding: var(--spacing-xs) var(--spacing-lg);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="design-label">עיצוב 1: פאנל ארטיפקטים (Claude-Style)</div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-right">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <span class="material-icons-round">smart_toy</span>
+                    </div>
+                    <div class="logo-text">
+                        <h1>סוכן איסוף מידע</h1>
+                        <span>גלישה חכמה באתרים בעברית</span>
+                    </div>
+                </div>
+                <div class="status-badge">
+                    <span class="status-dot"></span>
+                    <span>מוכן לעבודה</span>
+                </div>
+            </div>
+            <div class="header-left">
+                <button class="cloud-btn connected">
+                    <span class="material-icons-round">cloud_done</span>
+                    Google Drive
+                </button>
+                <button class="cloud-btn">
+                    <span class="material-icons-round">cloud_off</span>
+                    OneDrive
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Artifacts Panel (Right in RTL) -->
+            <aside class="artifacts-panel">
+                <div class="artifacts-header">
+                    <div class="artifacts-title">
+                        <span class="material-icons-round">widgets</span>
+                        <span>ארטיפקטים</span>
+                    </div>
+                    <button class="collapse-btn">
+                        <span class="material-icons-round">chevron_left</span>
+                    </button>
+                </div>
+                <div class="artifacts-tabs">
+                    <button class="artifact-tab active">תצוגה מקדימה</button>
+                    <button class="artifact-tab">קוד</button>
+                </div>
+                <div class="artifacts-content">
+                    <div class="artifact-preview">
+                        <div class="artifact-preview-header">
+                            <span>📊 נתוני לקוחות</span>
+                            <span>47 שורות</span>
+                        </div>
+                        <div class="artifact-preview-content">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>שם</th>
+                                        <th>טלפון</th>
+                                        <th>עיר</th>
+                                        <th>סטטוס</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td>דוד כהן</td>
+                                        <td dir="ltr">054-1234567</td>
+                                        <td>תל אביב</td>
+                                        <td>✓ פעיל</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2</td>
+                                        <td>שרה לוי</td>
+                                        <td dir="ltr">052-9876543</td>
+                                        <td>חיפה</td>
+                                        <td>✓ פעיל</td>
+                                    </tr>
+                                    <tr>
+                                        <td>3</td>
+                                        <td>יוסי מזרחי</td>
+                                        <td dir="ltr">050-5555555</td>
+                                        <td>ירושלים</td>
+                                        <td>⏸ ממתין</td>
+                                    </tr>
+                                    <tr>
+                                        <td>4</td>
+                                        <td>רחל אברהם</td>
+                                        <td dir="ltr">053-1112222</td>
+                                        <td>באר שבע</td>
+                                        <td>✓ פעיל</td>
+                                    </tr>
+                                    <tr>
+                                        <td>5</td>
+                                        <td>משה פרץ</td>
+                                        <td dir="ltr">058-3334444</td>
+                                        <td>נתניה</td>
+                                        <td>✓ פעיל</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="artifact-actions">
+                    <button class="artifact-action-btn">
+                        <span class="material-icons-round">content_copy</span>
+                        העתק
+                    </button>
+                    <button class="artifact-action-btn primary">
+                        <span class="material-icons-round">download</span>
+                        הורד Excel
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Chat Area -->
+            <main class="chat-area">
+                <div class="messages-container">
+                    <!-- User Message -->
+                    <div class="message user">
+                        <div class="message-bubble">
+                            אסוף בבקשה את כל פרטי הלקוחות מהאתר הזה, כולל שם, טלפון ועיר
+                        </div>
+                        <div class="message-meta">
+                            <span>10:30</span>
+                        </div>
+                    </div>
+
+                    <!-- Tool Card -->
+                    <div class="tool-card">
+                        <div class="tool-header">
+                            <span class="material-icons-round">build</span>
+                            <span>מבצע פעולות...</span>
+                        </div>
+                        <div class="tool-steps">
+                            <div class="tool-step">
+                                <span class="material-icons-round">check_circle</span>
+                                <span>navigate_to_url - ניווט לאתר</span>
+                            </div>
+                            <div class="tool-step">
+                                <span class="material-icons-round">check_circle</span>
+                                <span>observe_page - ניתוח מבנה הדף</span>
+                            </div>
+                            <div class="tool-step">
+                                <span class="material-icons-round">check_circle</span>
+                                <span>extract_content - חילוץ נתונים</span>
+                            </div>
+                            <div class="tool-step">
+                                <span class="material-icons-round">check_circle</span>
+                                <span>scrape_paginated_results - איסוף מכל העמודים</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Assistant Message -->
+                    <div class="message assistant">
+                        <div class="message-bubble">
+                            מצאתי 47 לקוחות באתר! הנתונים מוצגים בפאנל הארטיפקטים מימין.
+                            <br><br>
+                            האם תרצה שאייצא את הנתונים לקובץ Excel או Word?
+                        </div>
+                        <div class="message-meta">
+                            <span>10:32</span>
+                            <span>•</span>
+                            <span>47 תוצאות</span>
+                        </div>
+                    </div>
+
+                    <!-- User Message with File -->
+                    <div class="message user">
+                        <div class="message-bubble">
+                            כן, בבקשה ייצא לאקסל. גם צרפתי קובץ עם לקוחות נוספים למיזוג
+                            <div class="file-card">
+                                <div class="file-icon">
+                                    <span class="material-icons-round">description</span>
+                                </div>
+                                <div class="file-info">
+                                    <div class="file-name">לקוחות_נוספים.xlsx</div>
+                                    <div class="file-size">24 KB • 15 שורות</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="message-meta">
+                            <span>10:33</span>
+                        </div>
+                    </div>
+
+                    <!-- Assistant Message with Generated File -->
+                    <div class="message assistant">
+                        <div class="message-bubble">
+                            מעולה! מיזגתי את הנתונים ויצרתי קובץ Excel עם כל 62 הלקוחות.
+                            <div class="file-card">
+                                <div class="file-icon">
+                                    <span class="material-icons-round">table_chart</span>
+                                </div>
+                                <div class="file-info">
+                                    <div class="file-name">לקוחות_ממוזגים.xlsx</div>
+                                    <div class="file-size">48 KB • 62 שורות</div>
+                                </div>
+                                <div class="file-actions">
+                                    <button class="file-action-btn" title="פתח">
+                                        <span class="material-icons-round">open_in_new</span>
+                                    </button>
+                                    <button class="file-action-btn" title="הורד">
+                                        <span class="material-icons-round">download</span>
+                                    </button>
+                                    <button class="file-action-btn" title="שמור ל-Drive">
+                                        <span class="material-icons-round">cloud_upload</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="message-meta">
+                            <span>10:34</span>
+                        </div>
+                    </div>
+
+                    <!-- Typing Indicator -->
+                    <div class="typing-indicator" style="display: none;">
+                        <div class="typing-dots">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <span>הסוכן מעבד...</span>
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="input-area">
+                    <div class="input-container">
+                        <button class="attach-btn" title="צרף קובץ">
+                            <span class="material-icons-round">attach_file</span>
+                        </button>
+                        <div class="input-fields">
+                            <input type="text" class="url-input" placeholder="הדבק כתובת אתר (אופציונלי)...">
+                            <textarea class="message-input" placeholder="כתוב הוראות לסוכן..." rows="1"></textarea>
+                        </div>
+                        <button class="send-btn">
+                            <span class="material-icons-round">send</span>
+                        </button>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Upload Panel (Left in RTL) -->
+            <aside class="upload-panel">
+                <div class="upload-header">
+                    <div class="upload-title">
+                        <span class="material-icons-round">cloud_upload</span>
+                        <span>העלאת קבצים</span>
+                    </div>
+                </div>
+
+                <div class="drop-zone" id="dropZone">
+                    <div class="drop-icon">
+                        <span class="material-icons-round">cloud_upload</span>
+                    </div>
+                    <div class="drop-text">
+                        <strong>גרור קבצים לכאן</strong><br>
+                        או לחץ לבחירה
+                    </div>
+                    <div class="supported-formats">
+                        <span class="format-badge">PDF</span>
+                        <span class="format-badge">DOCX</span>
+                        <span class="format-badge">XLSX</span>
+                        <span class="format-badge">PNG</span>
+                        <span class="format-badge">JPG</span>
+                    </div>
+                    <input type="file" id="fileInput" hidden multiple>
+                </div>
+
+                <div class="upload-progress" id="uploadProgress">
+                    <div class="upload-file-info">
+                        <span class="material-icons-round">description</span>
+                        <span id="uploadFileName">קובץ.xlsx</span>
+                    </div>
+                    <div class="upload-progress-bar">
+                        <div class="upload-progress-fill" id="progressFill" style="width: 65%"></div>
+                    </div>
+                    <div class="upload-progress-text">
+                        <span id="uploadStatus">מעלה...</span>
+                        <span id="uploadPercent">65%</span>
+                    </div>
+                </div>
+
+                <div class="recent-files">
+                    <div class="recent-files-title">קבצים אחרונים</div>
+
+                    <div class="recent-file-item">
+                        <div class="recent-file-icon xlsx">
+                            <span class="material-icons-round">table_chart</span>
+                        </div>
+                        <div class="recent-file-details">
+                            <div class="recent-file-name">לקוחות_ממוזגים.xlsx</div>
+                            <div class="recent-file-meta">48 KB • לפני 2 דקות</div>
+                        </div>
+                    </div>
+
+                    <div class="recent-file-item">
+                        <div class="recent-file-icon docx">
+                            <span class="material-icons-round">description</span>
+                        </div>
+                        <div class="recent-file-details">
+                            <div class="recent-file-name">דוח_סיכום.docx</div>
+                            <div class="recent-file-meta">32 KB • לפני 15 דקות</div>
+                        </div>
+                    </div>
+
+                    <div class="recent-file-item">
+                        <div class="recent-file-icon png">
+                            <span class="material-icons-round">image</span>
+                        </div>
+                        <div class="recent-file-details">
+                            <div class="recent-file-name">screenshot_1.png</div>
+                            <div class="recent-file-meta">156 KB • לפני שעה</div>
+                        </div>
+                    </div>
+
+                    <div class="recent-file-item">
+                        <div class="recent-file-icon pdf">
+                            <span class="material-icons-round">picture_as_pdf</span>
+                        </div>
+                        <div class="recent-file-details">
+                            <div class="recent-file-name">מפרט_טכני.pdf</div>
+                            <div class="recent-file-meta">2.4 MB • אתמול</div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        // Drop Zone Interactions
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const uploadProgress = document.getElementById('uploadProgress');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('drag-over');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        function handleFiles(files) {
+            if (files.length > 0) {
+                document.getElementById('uploadFileName').textContent = files[0].name;
+                uploadProgress.classList.add('active');
+
+                // Simulate upload progress
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += Math.random() * 15;
+                    if (progress >= 100) {
+                        progress = 100;
+                        clearInterval(interval);
+                        document.getElementById('uploadStatus').textContent = 'הושלם!';
+                        setTimeout(() => {
+                            uploadProgress.classList.remove('active');
+                        }, 1500);
+                    }
+                    document.getElementById('progressFill').style.width = progress + '%';
+                    document.getElementById('uploadPercent').textContent = Math.round(progress) + '%';
+                }, 200);
+            }
+        }
+
+        // Auto-resize textarea
+        const messageInput = document.querySelector('.message-input');
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+
+        // Tab switching
+        document.querySelectorAll('.artifact-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.artifact-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,1204 +1,2410 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>סוכן איסוף מידע</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-  <style>
-    :root {
-      /* M3 Color System - Dark Theme */
-      --md-sys-color-primary: #A8C7FA;
-      --md-sys-color-on-primary: #062E6F;
-      --md-sys-color-primary-container: #284777;
-      --md-sys-color-on-primary-container: #D3E3FD;
-
-      --md-sys-color-secondary: #BEC6DC;
-      --md-sys-color-on-secondary: #283141;
-      --md-sys-color-secondary-container: #3E4759;
-      --md-sys-color-on-secondary-container: #DAE2F9;
-
-      --md-sys-color-tertiary: #DEBCF9;
-      --md-sys-color-on-tertiary: #3F2857;
-      --md-sys-color-tertiary-container: #573E6F;
-      --md-sys-color-on-tertiary-container: #F6D9FF;
-
-      --md-sys-color-surface: #111318;
-      --md-sys-color-surface-dim: #111318;
-      --md-sys-color-surface-bright: #37393E;
-      --md-sys-color-surface-container-lowest: #0C0E13;
-      --md-sys-color-surface-container-low: #191C20;
-      --md-sys-color-surface-container: #1D2024;
-      --md-sys-color-surface-container-high: #282A2F;
-      --md-sys-color-surface-container-highest: #33353A;
-
-      --md-sys-color-on-surface: #E2E2E9;
-      --md-sys-color-on-surface-variant: #C4C6D0;
-      --md-sys-color-outline: #8E9099;
-      --md-sys-color-outline-variant: #44474F;
-
-      --md-sys-color-error: #FFB4AB;
-      --md-sys-color-success: #7DD491;
-
-      /* Glass Effect */
-      --glass-bg: rgba(29, 32, 36, 0.7);
-      --glass-border: rgba(255, 255, 255, 0.08);
-      --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-      --glass-blur: blur(20px);
-
-      /* Apple-like transitions */
-      --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-      --transition-medium: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-
-      /* Border Radius - M3 */
-      --md-sys-shape-corner-small: 8px;
-      --md-sys-shape-corner-medium: 12px;
-      --md-sys-shape-corner-large: 16px;
-      --md-sys-shape-corner-extra-large: 28px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: 'Heebo', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: linear-gradient(135deg, #0a0c10 0%, #111318 50%, #0d1117 100%);
-      color: var(--md-sys-color-on-surface);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    /* Animated background */
-    body::before {
-      content: '';
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background:
-        radial-gradient(ellipse at 20% 20%, rgba(168, 199, 250, 0.08) 0%, transparent 50%),
-        radial-gradient(ellipse at 80% 80%, rgba(222, 188, 249, 0.06) 0%, transparent 50%),
-        radial-gradient(ellipse at 50% 50%, rgba(190, 198, 220, 0.04) 0%, transparent 70%);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* Glass Header */
-    header {
-      position: relative;
-      z-index: 100;
-      background: var(--glass-bg);
-      backdrop-filter: var(--glass-blur);
-      -webkit-backdrop-filter: var(--glass-blur);
-      border-bottom: 1px solid var(--glass-border);
-      padding: 1rem 2rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .header-title {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .header-title .material-icons-round {
-      font-size: 32px;
-      background: linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-tertiary));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    header h1 {
-      font-size: 1.5rem;
-      font-weight: 600;
-      background: linear-gradient(135deg, var(--md-sys-color-on-surface) 0%, var(--md-sys-color-on-surface-variant) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .header-subtitle {
-      font-size: 0.85rem;
-      color: var(--md-sys-color-on-surface-variant);
-      font-weight: 400;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .status-indicator {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 16px;
-      background: var(--md-sys-color-surface-container);
-      border-radius: 100px;
-      font-size: 0.85rem;
-      color: var(--md-sys-color-on-surface-variant);
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--md-sys-color-success);
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
-    }
-
-    /* Google Drive Button */
-    .gdrive-btn {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 16px;
-      border: 1px solid var(--md-sys-color-outline-variant);
-      border-radius: 100px;
-      background: var(--md-sys-color-surface-container);
-      color: var(--md-sys-color-on-surface-variant);
-      font-family: 'Heebo', sans-serif;
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: all var(--transition-fast);
-      text-decoration: none;
-    }
-
-    .gdrive-btn:hover {
-      background: var(--md-sys-color-surface-container-high);
-      border-color: var(--md-sys-color-outline);
-    }
-
-    .gdrive-btn.connected {
-      background: rgba(125, 212, 145, 0.15);
-      border-color: var(--md-sys-color-success);
-      color: var(--md-sys-color-success);
-    }
-
-    .gdrive-btn .material-icons-round {
-      font-size: 18px;
-    }
-
-    .gdrive-btn.connected .material-icons-round {
-      color: var(--md-sys-color-success);
-    }
-
-    /* Main Layout */
-    main {
-      flex: 1;
-      display: flex;
-      padding: 1.5rem;
-      gap: 1.5rem;
-      position: relative;
-      z-index: 1;
-      overflow: hidden;
-      max-height: calc(100vh - 80px);
-    }
-
-    /* Glass Card Base */
-    .glass-card {
-      background: var(--glass-bg);
-      backdrop-filter: var(--glass-blur);
-      -webkit-backdrop-filter: var(--glass-blur);
-      border: 1px solid var(--glass-border);
-      border-radius: var(--md-sys-shape-corner-extra-large);
-      box-shadow: var(--glass-shadow);
-      overflow: hidden;
-      transition: transform var(--transition-medium), box-shadow var(--transition-medium);
-    }
-
-    .glass-card:hover {
-      box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4);
-    }
-
-    /* Floating Title */
-    .floating-title {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: rgba(17, 19, 24, 0.85);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      padding: 1rem 1.5rem;
-      border-bottom: 1px solid var(--glass-border);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .floating-title .material-icons-round {
-      font-size: 20px;
-      color: var(--md-sys-color-primary);
-    }
-
-    .floating-title h2 {
-      font-size: 1rem;
-      font-weight: 500;
-      color: var(--md-sys-color-on-surface);
-    }
-
-    /* Chat Container */
-    .chat-container {
-      flex: 2;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .messages {
-      flex: 1;
-      padding: 1.5rem;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      scroll-behavior: smooth;
-    }
-
-    .messages::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    .messages::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    .messages::-webkit-scrollbar-thumb {
-      background: var(--md-sys-color-outline-variant);
-      border-radius: 3px;
-    }
-
-    /* Message Bubbles */
-    .message {
-      max-width: 80%;
-      padding: 1rem 1.25rem;
-      border-radius: var(--md-sys-shape-corner-large);
-      line-height: 1.6;
-      font-size: 0.95rem;
-      animation: messageIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      white-space: pre-wrap;
-      word-wrap: break-word;
-    }
-
-    @keyframes messageIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .message.user {
-      align-self: flex-start;
-      background: linear-gradient(135deg, var(--md-sys-color-primary-container), rgba(40, 71, 119, 0.8));
-      color: var(--md-sys-color-on-primary-container);
-      border-bottom-right-radius: var(--md-sys-shape-corner-small);
-    }
-
-    .message.assistant {
-      align-self: flex-end;
-      background: var(--md-sys-color-surface-container-high);
-      color: var(--md-sys-color-on-surface);
-      border-bottom-left-radius: var(--md-sys-shape-corner-small);
-    }
-
-    .message.tool {
-      align-self: center;
-      background: var(--md-sys-color-surface-container);
-      border: 1px solid var(--md-sys-color-outline-variant);
-      color: var(--md-sys-color-on-surface-variant);
-      font-size: 0.85rem;
-      padding: 0.75rem 1rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      max-width: 90%;
-    }
-
-    .message.tool .material-icons-round {
-      font-size: 18px;
-      color: var(--md-sys-color-tertiary);
-    }
-
-    .message.question {
-      align-self: flex-end;
-      background: linear-gradient(135deg, var(--md-sys-color-tertiary-container), rgba(87, 62, 111, 0.8));
-      color: var(--md-sys-color-on-tertiary-container);
-      border-bottom-left-radius: var(--md-sys-shape-corner-small);
-    }
-
-    /* Input Area */
-    .input-area {
-      padding: 1.25rem 1.5rem;
-      border-top: 1px solid var(--glass-border);
-      background: rgba(17, 19, 24, 0.5);
-    }
-
-    .input-wrapper {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .input-row {
-      display: flex;
-      gap: 12px;
-      align-items: flex-end;
-    }
-
-    .url-field-container {
-      flex: 1;
-      position: relative;
-    }
-
-    .url-field-container input {
-      width: 100%;
-      padding: 0.75rem 1rem;
-      padding-left: 2.5rem;
-      border: 1px solid var(--md-sys-color-outline-variant);
-      border-radius: var(--md-sys-shape-corner-medium);
-      background: var(--md-sys-color-surface-container-low);
-      color: var(--md-sys-color-on-surface);
-      font-family: 'Heebo', sans-serif;
-      font-size: 0.9rem;
-      transition: all var(--transition-fast);
-      direction: ltr;
-      text-align: left;
-    }
-
-    .url-field-container input::placeholder {
-      color: var(--md-sys-color-outline);
-      text-align: right;
-      direction: rtl;
-    }
-
-    .url-field-container input:focus {
-      outline: none;
-      border-color: var(--md-sys-color-primary);
-      background: var(--md-sys-color-surface-container);
-      box-shadow: 0 0 0 2px rgba(168, 199, 250, 0.15);
-    }
-
-    .url-field-container .material-icons-round {
-      position: absolute;
-      left: 0.75rem;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--md-sys-color-outline);
-      font-size: 18px;
-    }
-
-    .input-field-container {
-      flex: 1;
-      position: relative;
-    }
-
-    .input-field-container input {
-      width: 100%;
-      padding: 1rem 1.25rem;
-      padding-left: 3rem;
-      border: 1px solid var(--md-sys-color-outline-variant);
-      border-radius: var(--md-sys-shape-corner-large);
-      background: var(--md-sys-color-surface-container);
-      color: var(--md-sys-color-on-surface);
-      font-family: 'Heebo', sans-serif;
-      font-size: 1rem;
-      transition: all var(--transition-fast);
-      direction: rtl;
-    }
-
-    .input-field-container input::placeholder {
-      color: var(--md-sys-color-outline);
-    }
-
-    .input-field-container input:focus {
-      outline: none;
-      border-color: var(--md-sys-color-primary);
-      background: var(--md-sys-color-surface-container-high);
-      box-shadow: 0 0 0 2px rgba(168, 199, 250, 0.2);
-    }
-
-    .input-field-container .material-icons-round {
-      position: absolute;
-      left: 1rem;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--md-sys-color-outline);
-      font-size: 20px;
-    }
-
-    /* M3 Filled Button */
-    .btn-primary {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 1rem 1.5rem;
-      border: none;
-      border-radius: var(--md-sys-shape-corner-large);
-      background: var(--md-sys-color-primary);
-      color: var(--md-sys-color-on-primary);
-      font-family: 'Heebo', sans-serif;
-      font-size: 0.95rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all var(--transition-fast);
-      min-width: 100px;
-    }
-
-    .btn-primary:hover {
-      background: #b8d4ff;
-      box-shadow: 0 4px 12px rgba(168, 199, 250, 0.3);
-    }
-
-    .btn-primary:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary:disabled {
-      background: var(--md-sys-color-surface-container-high);
-      color: var(--md-sys-color-outline);
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-
-    .btn-primary .material-icons-round {
-      font-size: 20px;
-    }
-
-    /* Files Sidebar */
-    .files-container {
-      flex: 0 0 320px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .files-list {
-      flex: 1;
-      padding: 1rem;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-
-    .file-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 1rem;
-      background: var(--md-sys-color-surface-container);
-      border-radius: var(--md-sys-shape-corner-medium);
-      transition: all var(--transition-fast);
-      cursor: pointer;
-    }
-
-    .file-item:hover {
-      background: var(--md-sys-color-surface-container-high);
-      transform: translateX(-4px);
-    }
-
-    .file-icon {
-      width: 40px;
-      height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--md-sys-color-primary-container);
-      border-radius: var(--md-sys-shape-corner-small);
-    }
-
-    .file-icon .material-icons-round {
-      font-size: 20px;
-      color: var(--md-sys-color-on-primary-container);
-    }
-
-    .file-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .file-name {
-      font-size: 0.9rem;
-      font-weight: 500;
-      color: var(--md-sys-color-on-surface);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .file-meta {
-      font-size: 0.8rem;
-      color: var(--md-sys-color-on-surface-variant);
-      margin-top: 2px;
-    }
-
-    .file-download {
-      width: 36px;
-      height: 36px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: transparent;
-      border: none;
-      border-radius: 50%;
-      color: var(--md-sys-color-primary);
-      cursor: pointer;
-      transition: all var(--transition-fast);
-      text-decoration: none;
-    }
-
-    .file-download:hover {
-      background: var(--md-sys-color-primary-container);
-    }
-
-    .no-files {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 3rem 1rem;
-      text-align: center;
-      color: var(--md-sys-color-on-surface-variant);
-    }
-
-    .no-files .material-icons-round {
-      font-size: 48px;
-      margin-bottom: 1rem;
-      opacity: 0.5;
-    }
-
-    .no-files p {
-      font-size: 0.9rem;
-      line-height: 1.5;
-    }
-
-    /* Loading Spinner */
-    .loading-spinner {
-      width: 20px;
-      height: 20px;
-      border: 2px solid var(--md-sys-color-on-primary);
-      border-top-color: transparent;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* Screenshot Preview */
-    .screenshot-preview {
-      max-width: 100%;
-      border-radius: var(--md-sys-shape-corner-medium);
-      margin-top: 0.5rem;
-    }
-
-    /* Progress Indicator */
-    .progress-container {
-      padding: 1rem 1.5rem;
-      border-top: 1px solid var(--glass-border);
-      background: rgba(17, 19, 24, 0.3);
-    }
-
-    .progress-bar {
-      height: 4px;
-      background: var(--md-sys-color-surface-container-high);
-      border-radius: 2px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--md-sys-color-primary), var(--md-sys-color-tertiary));
-      border-radius: 2px;
-      transition: width var(--transition-medium);
-    }
-
-    .progress-text {
-      margin-top: 0.5rem;
-      font-size: 0.8rem;
-      color: var(--md-sys-color-on-surface-variant);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    /* Data Table */
-    .data-table-container {
-      width: 100%;
-      overflow-x: auto;
-      margin: 0.5rem 0;
-    }
-
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-      text-align: right;
-    }
-
-    .data-table th,
-    .data-table td {
-      padding: 0.75rem 1rem;
-      border-bottom: 1px solid var(--md-sys-color-outline-variant);
-    }
-
-    .data-table th {
-      background: var(--md-sys-color-surface-container);
-      color: var(--md-sys-color-primary);
-      font-weight: 600;
-      position: sticky;
-      top: 0;
-    }
-
-    .data-table tr:hover {
-      background: var(--md-sys-color-surface-container-low);
-    }
-
-    .data-table td {
-      color: var(--md-sys-color-on-surface);
-    }
-
-    .table-note {
-      text-align: center;
-      padding: 0.75rem;
-      font-size: 0.8rem;
-      color: var(--md-sys-color-on-surface-variant);
-      font-style: italic;
-    }
-
-    /* Message with table needs more width */
-    .message.assistant:has(.data-table-container) {
-      max-width: 95%;
-    }
-
-    /* Responsive */
-    @media (max-width: 900px) {
-      main {
-        flex-direction: column;
-      }
-
-      .files-container {
-        flex: 0 0 200px;
-      }
-    }
-
-    @media (max-width: 600px) {
-      header {
-        padding: 1rem;
-      }
-
-      main {
-        padding: 1rem;
-        gap: 1rem;
-      }
-
-      .floating-title {
-        padding: 0.75rem 1rem;
-      }
-
-      .messages {
-        padding: 1rem;
-      }
-
-      .input-area {
-        padding: 1rem;
-      }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>סוכן איסוף מידע</title>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <style>
+        :root {
+            /* Refined Color Palette */
+            --color-bg: #0a0b0d;
+            --color-surface: #12141a;
+            --color-surface-elevated: #1a1d24;
+            --color-surface-hover: #22262f;
+            --color-border: rgba(255, 255, 255, 0.06);
+            --color-border-subtle: rgba(255, 255, 255, 0.03);
+
+            --color-text-primary: #f0f2f5;
+            --color-text-secondary: #9ca3b0;
+            --color-text-tertiary: #6b7280;
+
+            --color-accent: #6b8afd;
+            --color-accent-soft: rgba(107, 138, 253, 0.12);
+            --color-accent-hover: rgba(107, 138, 253, 0.18);
+
+            --color-user-bubble: #6b8afd;
+            --color-user-text: #ffffff;
+
+            --color-assistant-bubble: #1e2128;
+            --color-assistant-text: #f0f2f5;
+
+            --color-success: #34d399;
+            --color-warning: #fbbf24;
+            --color-error: #f87171;
+
+            /* Typography */
+            --font-sans: 'Heebo', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'Fira Code', monospace;
+
+            --text-xs: 0.75rem;
+            --text-sm: 0.875rem;
+            --text-base: 0.9375rem;
+            --text-lg: 1.125rem;
+
+            --leading-tight: 1.4;
+            --leading-normal: 1.5;
+
+            /* Spacing - Tighter */
+            --space-1: 0.25rem;
+            --space-2: 0.5rem;
+            --space-3: 0.75rem;
+            --space-4: 1rem;
+            --space-5: 1.25rem;
+            --space-6: 1.5rem;
+
+            /* Sizing */
+            --message-max-width: 70ch;
+            --header-height: 56px;
+            --sidebar-width: 280px;
+            --panel-width: 520px;
+
+            /* Border Radius */
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --radius-xl: 18px;
+
+            /* Shadows */
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.3);
+            --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.4);
+
+            /* Transitions */
+            --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--color-bg);
+            color: var(--color-text-primary);
+            line-height: var(--leading-normal);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Layout */
+        .app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            height: var(--header-height);
+            padding: 0 var(--space-4);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            flex-shrink: 0;
+        }
+
+        .header-start {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .logo-icon {
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, var(--color-accent) 0%, #a78bfa 100%);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .logo-icon .material-icons-round {
+            font-size: 20px;
+        }
+
+        .logo-text {
+            font-size: var(--text-lg);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+            padding: var(--space-1) var(--space-2);
+            background: rgba(52, 211, 153, 0.1);
+            border-radius: 12px;
+            font-size: var(--text-xs);
+            color: var(--color-success);
+        }
+
+        .status.processing {
+            background: rgba(107, 138, 253, 0.1);
+            color: var(--color-accent);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--color-success);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .status.processing .status-dot {
+            background: var(--color-accent);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .header-center {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        /* Artifacts Button in Header */
+        .artifacts-btn {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-2) var(--space-3);
+            background: var(--color-accent-soft);
+            border: 1px solid rgba(107, 138, 253, 0.3);
+            border-radius: var(--radius-md);
+            color: var(--color-accent);
+            font-family: inherit;
+            font-size: var(--text-sm);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .artifacts-btn:hover {
+            background: var(--color-accent-hover);
+            border-color: var(--color-accent);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(107, 138, 253, 0.2);
+        }
+
+        .artifacts-btn:disabled {
+            opacity: 0.7;
+            cursor: pointer;
+        }
+
+        .artifacts-btn .material-icons-round {
+            font-size: 18px;
+        }
+
+        .artifacts-btn .badge {
+            padding: 2px 6px;
+            background: var(--color-accent);
+            color: white;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .artifacts-btn .badge.visible {
+            display: inline;
+        }
+
+        .header-end {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .header-btn {
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+            padding: var(--space-1) var(--space-2);
+            background: transparent;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            color: var(--color-text-secondary);
+            font-family: inherit;
+            font-size: var(--text-xs);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .header-btn:hover {
+            background: var(--color-surface-hover);
+            color: var(--color-text-primary);
+        }
+
+        .header-btn.connected {
+            background: rgba(52, 211, 153, 0.08);
+            border-color: rgba(52, 211, 153, 0.2);
+            color: var(--color-success);
+        }
+
+        .header-btn.disconnected {
+            background: rgba(248, 113, 113, 0.08);
+            border-color: rgba(248, 113, 113, 0.2);
+            color: var(--color-error);
+        }
+
+        .header-btn .material-icons-round {
+            font-size: 16px;
+        }
+
+        /* Main Layout */
+        .main-layout {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Files Sidebar */
+        .files-sidebar {
+            width: var(--sidebar-width);
+            background: var(--color-surface);
+            border-left: 1px solid var(--color-border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            padding: var(--space-3) var(--space-4);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-title {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-size: var(--text-sm);
+            font-weight: 500;
+        }
+
+        .sidebar-title .material-icons-round {
+            font-size: 18px;
+            color: var(--color-accent);
+        }
+
+        /* Drop Zone */
+        .drop-zone {
+            margin: var(--space-3);
+            padding: var(--space-4);
+            border: 2px dashed var(--color-border);
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-2);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-align: center;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            border-color: var(--color-accent);
+            background: var(--color-accent-soft);
+        }
+
+        .drop-zone-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--color-surface-elevated);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-accent);
+        }
+
+        .drop-zone-text {
+            font-size: var(--text-sm);
+            color: var(--color-text-secondary);
+        }
+
+        .drop-zone-text strong {
+            color: var(--color-accent);
+        }
+
+        .drop-zone-formats {
+            display: flex;
+            gap: var(--space-1);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .format-tag {
+            padding: 2px 6px;
+            background: var(--color-surface-elevated);
+            border-radius: 4px;
+            font-size: 10px;
+            color: var(--color-text-tertiary);
+        }
+
+        /* Files List */
+        .files-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--space-2);
+        }
+
+        .files-section-title {
+            padding: var(--space-2) var(--space-2);
+            font-size: var(--text-xs);
+            color: var(--color-text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-2);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .file-item:hover {
+            background: var(--color-surface-hover);
+        }
+
+        .file-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .file-icon.xlsx { background: rgba(34, 197, 94, 0.15); }
+        .file-icon.docx { background: rgba(59, 130, 246, 0.15); }
+        .file-icon.pdf { background: rgba(239, 68, 68, 0.15); }
+        .file-icon.png, .file-icon.jpg { background: rgba(168, 85, 247, 0.15); }
+        .file-icon.json { background: rgba(251, 191, 36, 0.15); }
+        .file-icon.csv { background: rgba(34, 197, 94, 0.15); }
+        .file-icon.txt { background: rgba(156, 163, 175, 0.15); }
+
+        .file-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .file-name {
+            font-size: var(--text-sm);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-meta {
+            font-size: var(--text-xs);
+            color: var(--color-text-tertiary);
+        }
+
+        .file-action {
+            opacity: 0;
+            padding: var(--space-1);
+            background: none;
+            border: none;
+            color: var(--color-text-tertiary);
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: all var(--transition-fast);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .file-item:hover .file-action {
+            opacity: 1;
+        }
+
+        .file-action:hover {
+            background: var(--color-surface-elevated);
+            color: var(--color-text-primary);
+        }
+
+        .no-files {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-6);
+            text-align: center;
+            color: var(--color-text-tertiary);
+        }
+
+        .no-files .material-icons-round {
+            font-size: 48px;
+            margin-bottom: var(--space-2);
+            opacity: 0.5;
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        /* Messages Container */
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--space-3) var(--space-4);
+        }
+
+        .messages-inner {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+            min-height: 100%;
+        }
+
+        /* Message Groups */
+        .message-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-1);
+            width: 100%;
+        }
+
+        .message-group.user {
+            align-items: flex-start; /* Right edge in RTL */
+        }
+
+        .message-group.assistant {
+            align-items: flex-end; /* Left edge in RTL */
+        }
+
+        /* Message Bubble */
+        .message {
+            max-width: min(var(--message-max-width), 80%);
+            animation: messageIn 0.2s ease-out;
+        }
+
+        @keyframes messageIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-bubble {
+            padding: var(--space-2) var(--space-3);
+            border-radius: var(--radius-lg);
+            font-size: var(--text-base);
+            line-height: var(--leading-normal);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .message-group.user .message-bubble {
+            background: var(--color-user-bubble);
+            color: var(--color-user-text);
+            border-bottom-right-radius: var(--radius-sm);
+        }
+
+        .message-group.assistant .message-bubble {
+            background: var(--color-assistant-bubble);
+            color: var(--color-assistant-text);
+            border-bottom-left-radius: var(--radius-sm);
+        }
+
+        .message-meta {
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+            margin-top: 2px;
+            padding: 0 var(--space-1);
+            font-size: 11px;
+            color: var(--color-text-tertiary);
+        }
+
+        /* Tool Card */
+        .tool-card {
+            max-width: min(500px, 80%);
+            margin: var(--space-2) 0;
+            margin-inline-start: auto; /* Align to left in RTL (agent side) */
+            padding: var(--space-3);
+            background: var(--color-surface-elevated);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+        }
+
+        .tool-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .tool-icon {
+            width: 28px;
+            height: 28px;
+            background: var(--color-accent-soft);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-accent);
+        }
+
+        .tool-icon .material-icons-round {
+            font-size: 16px;
+        }
+
+        .tool-title {
+            flex: 1;
+            font-size: var(--text-sm);
+            font-weight: 500;
+        }
+
+        /* Question Message */
+        .message-group.question .message-bubble {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(107, 138, 253, 0.2));
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        /* Data Table in Messages */
+        .data-table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin: var(--space-2) 0;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: var(--text-sm);
+            text-align: right;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: var(--space-2) var(--space-3);
+            border-bottom: 1px solid var(--color-border-subtle);
+        }
+
+        .data-table th {
+            background: rgba(107, 138, 253, 0.1);
+            font-weight: 500;
+            color: var(--color-accent);
+        }
+
+        .data-table tr:hover {
+            background: var(--color-surface-hover);
+        }
+
+        .table-note {
+            text-align: center;
+            padding: var(--space-2);
+            font-size: var(--text-xs);
+            color: var(--color-text-tertiary);
+        }
+
+        /* Status Notification */
+        .status-notification {
+            padding: var(--space-2) var(--space-4);
+            border-top: 1px solid var(--color-border);
+            background: linear-gradient(135deg, rgba(107, 138, 253, 0.08), rgba(167, 139, 250, 0.08));
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+        }
+
+        .status-notification.visible {
+            display: flex;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .status-notification .status-icon {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--color-accent);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .status-notification .status-message {
+            font-size: var(--text-sm);
+            color: var(--color-accent);
+            font-weight: 500;
+            animation: fadeText 0.5s ease-out;
+        }
+
+        @keyframes fadeText {
+            from { opacity: 0; transform: translateX(10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .status-notification .status-dots {
+            display: flex;
+            gap: 3px;
+        }
+
+        .status-notification .status-dots span {
+            width: 4px;
+            height: 4px;
+            background: var(--color-accent);
+            border-radius: 50%;
+            animation: bounce 1.4s ease-in-out infinite;
+        }
+
+        .status-notification .status-dots span:nth-child(1) { animation-delay: 0s; }
+        .status-notification .status-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .status-notification .status-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: var(--space-3) var(--space-4);
+            background: var(--color-surface);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .input-container {
+            width: 100%;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: flex-end;
+            gap: var(--space-2);
+            padding: var(--space-2);
+            background: var(--color-surface-elevated);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-xl);
+            transition: all var(--transition-fast);
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 2px var(--color-accent-soft);
+        }
+
+        .input-btn {
+            width: 36px;
+            height: 36px;
+            background: transparent;
+            border: none;
+            border-radius: var(--radius-md);
+            color: var(--color-text-tertiary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+            flex-shrink: 0;
+        }
+
+        .input-btn:hover {
+            background: var(--color-surface-hover);
+            color: var(--color-text-primary);
+        }
+
+        .input-btn .material-icons-round {
+            font-size: 20px;
+        }
+
+        .input-fields {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .input-url {
+            padding: var(--space-1) 0;
+            background: none;
+            border: none;
+            border-bottom: 1px solid var(--color-border-subtle);
+            color: var(--color-accent);
+            font-family: var(--font-mono);
+            font-size: var(--text-sm);
+            direction: ltr;
+            text-align: right;
+            outline: none;
+        }
+
+        .input-url::placeholder {
+            color: var(--color-text-tertiary);
+        }
+
+        .input-message {
+            padding: var(--space-1) 0;
+            background: none;
+            border: none;
+            color: var(--color-text-primary);
+            font-family: inherit;
+            font-size: var(--text-base);
+            line-height: var(--leading-normal);
+            resize: none;
+            outline: none;
+            min-height: 22px;
+            max-height: 120px;
+        }
+
+        .input-message::placeholder {
+            color: var(--color-text-tertiary);
+        }
+
+        .send-btn {
+            width: 36px;
+            height: 36px;
+            background: var(--color-accent);
+            border: none;
+            border-radius: var(--radius-md);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(107, 138, 253, 0.3);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .send-btn .material-icons-round {
+            font-size: 20px;
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid white;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Floating Panel Overlay */
+        .panel-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-slow);
+            z-index: 100;
+        }
+
+        .panel-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Floating Artifacts Panel */
+        .artifacts-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.95);
+            width: var(--panel-width);
+            max-width: calc(100vw - var(--space-6) * 2);
+            max-height: calc(100vh - var(--space-6) * 2);
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl);
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-slow);
+            z-index: 101;
+            overflow: hidden;
+        }
+
+        .artifacts-panel.visible {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-3) var(--space-4);
+            border-bottom: 1px solid var(--color-border);
+            background: var(--color-surface-elevated);
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-weight: 600;
+            font-size: var(--text-base);
+        }
+
+        .panel-title .material-icons-round {
+            color: var(--color-accent);
+            font-size: 20px;
+        }
+
+        .panel-close {
+            width: 28px;
+            height: 28px;
+            background: transparent;
+            border: none;
+            border-radius: var(--radius-sm);
+            color: var(--color-text-tertiary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+        }
+
+        .panel-close:hover {
+            background: var(--color-surface-hover);
+            color: var(--color-text-primary);
+        }
+
+        .panel-content {
+            flex: 1;
+            overflow: auto;
+            padding: var(--space-3);
+        }
+
+        .panel-table-container {
+            background: var(--color-surface-elevated);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .panel-table-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-2) var(--space-3);
+            background: var(--color-surface-hover);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .panel-table-title {
+            font-size: var(--text-sm);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .panel-table-meta {
+            font-size: var(--text-xs);
+            color: var(--color-text-tertiary);
+        }
+
+        .panel-table-scroll {
+            max-height: 400px;
+            overflow: auto;
+        }
+
+        .panel-footer {
+            display: flex;
+            gap: var(--space-2);
+            padding: var(--space-3);
+            border-top: 1px solid var(--color-border);
+            background: var(--color-surface);
+        }
+
+        .panel-action-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+            padding: var(--space-2) var(--space-3);
+            background: var(--color-surface-elevated);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            color: var(--color-text-primary);
+            font-family: inherit;
+            font-size: var(--text-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .panel-action-btn:hover {
+            background: var(--color-surface-hover);
+            border-color: var(--color-accent);
+        }
+
+        .panel-action-btn.primary {
+            background: var(--color-accent);
+            border-color: var(--color-accent);
+            color: white;
+        }
+
+        .panel-action-btn.primary:hover {
+            box-shadow: 0 4px 12px rgba(107, 138, 253, 0.3);
+        }
+
+        .panel-action-btn .material-icons-round {
+            font-size: 16px;
+        }
+
+        /* Empty Panel State */
+        .panel-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-6);
+            text-align: center;
+            color: var(--color-text-tertiary);
+        }
+
+        .panel-empty .material-icons-round {
+            font-size: 48px;
+            margin-bottom: var(--space-2);
+            opacity: 0.5;
+        }
+
+        /* Settings Modal */
+        .settings-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: var(--space-4);
+        }
+
+        .settings-modal.visible {
+            display: flex;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .settings-modal-content {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-xl);
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-xl);
+            animation: scaleIn 0.2s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .settings-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-4);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .settings-title {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-size: var(--text-lg);
+            font-weight: 600;
+        }
+
+        .settings-title .material-icons-round {
+            color: var(--color-accent);
+        }
+
+        .settings-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--space-4);
+        }
+
+        .settings-section {
+            margin-bottom: var(--space-4);
+        }
+
+        .settings-section-title {
+            font-size: var(--text-sm);
+            font-weight: 600;
+            color: var(--color-text-primary);
+            margin-bottom: var(--space-3);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .settings-section-title .material-icons-round {
+            font-size: 18px;
+            color: var(--color-accent);
+        }
+
+        .settings-field {
+            margin-bottom: var(--space-3);
+        }
+
+        .settings-field label {
+            display: block;
+            font-size: var(--text-sm);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-1);
+        }
+
+        .settings-field input {
+            width: 100%;
+            padding: var(--space-2) var(--space-3);
+            background: var(--color-surface-elevated);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            color: var(--color-text-primary);
+            font-family: var(--font-mono);
+            font-size: var(--text-sm);
+            direction: ltr;
+            text-align: left;
+        }
+
+        .settings-field input:focus {
+            outline: none;
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 2px var(--color-accent-soft);
+        }
+
+        .settings-field input::placeholder {
+            color: var(--color-text-tertiary);
+        }
+
+        .settings-instructions {
+            background: var(--color-surface-elevated);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            padding: var(--space-3);
+            margin-top: var(--space-3);
+        }
+
+        .settings-instructions-title {
+            font-size: var(--text-sm);
+            font-weight: 600;
+            color: var(--color-accent);
+            margin-bottom: var(--space-2);
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+        }
+
+        .settings-instructions ol {
+            margin: 0;
+            padding-right: var(--space-4);
+            font-size: var(--text-sm);
+            color: var(--color-text-secondary);
+            line-height: 1.8;
+        }
+
+        .settings-instructions li {
+            margin-bottom: var(--space-1);
+        }
+
+        .settings-instructions a {
+            color: var(--color-accent);
+            text-decoration: none;
+        }
+
+        .settings-instructions a:hover {
+            text-decoration: underline;
+        }
+
+        .settings-instructions code {
+            background: var(--color-bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--color-warning);
+        }
+
+        .settings-footer {
+            display: flex;
+            gap: var(--space-2);
+            padding: var(--space-3) var(--space-4);
+            border-top: 1px solid var(--color-border);
+            justify-content: flex-end;
+        }
+
+        .settings-btn {
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+            padding: var(--space-2) var(--space-4);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: var(--text-sm);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .settings-btn.secondary {
+            background: transparent;
+            border: 1px solid var(--color-border);
+            color: var(--color-text-secondary);
+        }
+
+        .settings-btn.secondary:hover {
+            background: var(--color-surface-hover);
+            color: var(--color-text-primary);
+        }
+
+        .settings-btn.primary {
+            background: var(--color-accent);
+            border: 1px solid var(--color-accent);
+            color: white;
+        }
+
+        .settings-btn.primary:hover {
+            box-shadow: 0 4px 12px rgba(107, 138, 253, 0.3);
+        }
+
+        .settings-btn .material-icons-round {
+            font-size: 16px;
+        }
+
+        .settings-status {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-2) var(--space-3);
+            border-radius: var(--radius-md);
+            font-size: var(--text-sm);
+            margin-bottom: var(--space-3);
+        }
+
+        .settings-status.connected {
+            background: rgba(52, 211, 153, 0.1);
+            color: var(--color-success);
+        }
+
+        .settings-status.disconnected {
+            background: rgba(248, 113, 113, 0.1);
+            color: var(--color-error);
+        }
+
+        .settings-status .material-icons-round {
+            font-size: 18px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--color-surface-hover);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--color-text-tertiary);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .message {
+                max-width: min(var(--message-max-width), 85%);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .files-sidebar {
+                width: 220px;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+
+            .messages {
+                padding: var(--space-2) var(--space-3);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .files-sidebar {
+                display: none;
+            }
+
+            .logo-text {
+                display: none;
+            }
+
+            .artifacts-panel {
+                width: calc(100vw - var(--space-4) * 2);
+                max-height: calc(100vh - var(--space-4) * 2);
+            }
+
+            .message {
+                max-width: 95%;
+            }
+
+            .messages {
+                padding: var(--space-2);
+            }
+
+            .input-area {
+                padding: var(--space-2);
+            }
+
+            .header {
+                padding: 0 var(--space-2);
+            }
+
+            .artifacts-btn span:not(.material-icons-round):not(.badge) {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header-btn span:not(.material-icons-round) {
+                display: none;
+            }
+        }
+    </style>
 </head>
 <body>
-  <header>
-    <div class="header-title">
-      <span class="material-icons-round">smart_toy</span>
-      <div>
-        <h1>סוכן איסוף מידע</h1>
-        <span class="header-subtitle">גלישה חכמה באתרים בעברית</span>
-      </div>
-    </div>
-    <div class="header-actions">
-      <button class="gdrive-btn" id="gdriveBtn" title="התחבר ל-Google Drive">
-        <span class="material-icons-round">cloud</span>
-        <span id="gdriveBtnText">Google Drive</span>
-      </button>
-      <div class="status-indicator">
-        <span class="status-dot"></span>
-        <span>מוכן לעבודה</span>
-      </div>
-    </div>
-  </header>
+    <!-- Panel Overlay -->
+    <div class="panel-overlay" id="panelOverlay"></div>
 
-  <main>
-    <div class="chat-container glass-card">
-      <div class="floating-title">
-        <span class="material-icons-round">forum</span>
-        <h2>שיחה עם הסוכן</h2>
-      </div>
+    <!-- Cloud Settings Modal -->
+    <div class="settings-modal" id="settingsModal">
+        <div class="settings-modal-content">
+            <div class="settings-header">
+                <div class="settings-title">
+                    <span class="material-icons-round" id="settingsIcon">cloud</span>
+                    <span id="settingsTitle">הגדרות חיבור</span>
+                </div>
+                <button class="panel-close" id="settingsClose">
+                    <span class="material-icons-round">close</span>
+                </button>
+            </div>
 
-      <div class="messages" id="messages">
-        <div class="message assistant">שלום! אני סוכן AI לאיסוף מידע מאתרים.
+            <div class="settings-body" id="settingsBody">
+                <!-- Content will be injected by JavaScript -->
+            </div>
+
+            <div class="settings-footer">
+                <button class="settings-btn secondary" id="settingsCancelBtn">ביטול</button>
+                <button class="settings-btn primary" id="settingsSaveBtn">
+                    <span class="material-icons-round">save</span>
+                    שמור הגדרות
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Artifacts Panel -->
+    <div class="artifacts-panel" id="artifactsPanel">
+        <div class="panel-header">
+            <div class="panel-title">
+                <span class="material-icons-round">table_chart</span>
+                <span id="panelTitleText">נתונים שנאספו</span>
+            </div>
+            <button class="panel-close" id="panelClose">
+                <span class="material-icons-round">close</span>
+            </button>
+        </div>
+        <div class="panel-content" id="panelContent">
+            <div class="panel-empty">
+                <span class="material-icons-round">inbox</span>
+                <p>עדיין אין נתונים להצגה</p>
+            </div>
+        </div>
+        <div class="panel-footer">
+            <button class="panel-action-btn" id="copyDataBtn">
+                <span class="material-icons-round">content_copy</span>
+                <span>העתק</span>
+            </button>
+            <button class="panel-action-btn primary" id="downloadDataBtn">
+                <span class="material-icons-round">download</span>
+                <span>הורד Excel</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-start">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <span class="material-icons-round">auto_awesome</span>
+                    </div>
+                    <span class="logo-text">סוכן איסוף מידע</span>
+                </div>
+                <div class="status" id="statusIndicator">
+                    <span class="status-dot"></span>
+                    <span id="statusText">מוכן</span>
+                </div>
+            </div>
+
+            <!-- Artifacts Button -->
+            <div class="header-center">
+                <button class="artifacts-btn" id="artifactsBtn">
+                    <span class="material-icons-round">widgets</span>
+                    <span>ארטיפקטים</span>
+                    <span class="badge" id="artifactsBadge">0</span>
+                </button>
+            </div>
+
+            <div class="header-end">
+                <button class="header-btn" id="gdriveBtn" title="התחבר ל-Google Drive">
+                    <span class="material-icons-round" id="gdriveIcon">cloud</span>
+                    <span id="gdriveBtnText">Drive</span>
+                </button>
+                <button class="header-btn" id="onedriveBtn" title="התחבר ל-OneDrive">
+                    <span class="material-icons-round" id="onedriveIcon">cloud_queue</span>
+                    <span id="onedriveBtnText">OneDrive</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Layout -->
+        <div class="main-layout">
+            <!-- Chat Area -->
+            <main class="chat-area">
+                <div class="messages" id="messages">
+                    <div class="messages-inner" id="messagesInner">
+                        <!-- Welcome Message -->
+                        <div class="message-group assistant">
+                            <div class="message">
+                                <div class="message-bubble">שלום! אני סוכן AI לאיסוף מידע מאתרים.
 
 ספר לי מה אתה מחפש - תן לי כתובת של אתר והסבר מה לאסוף, או בקש ממני לחקור נושא מסוים ואשאל אותך שאלות מנחות כדי להבין בדיוק מה אתה צריך.</div>
-      </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-      <div class="progress-container" id="progress" style="display: none;">
-        <div class="progress-bar">
-          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
-        </div>
-        <div class="progress-text">
-          <span class="material-icons-round" style="font-size: 16px;">autorenew</span>
-          <span id="progressText">מעבד...</span>
-        </div>
-      </div>
+                <!-- Status Notification -->
+                <div class="status-notification" id="statusNotification">
+                    <div class="status-icon"></div>
+                    <span class="status-message" id="statusMessage">חושב...</span>
+                    <div class="status-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
 
-      <div class="input-area">
-        <div class="input-wrapper">
-          <div class="url-field-container">
-            <input type="url" id="urlInput" placeholder="הדבק כתובת URL (אופציונלי)" dir="ltr" />
-            <span class="material-icons-round">link</span>
-          </div>
-          <div class="input-row">
-            <div class="input-field-container">
-              <input type="text" id="input" placeholder="מה תרצה לעשות? לדוגמה: חלץ את כל הבקשות מהטבלה..." />
-              <span class="material-icons-round">search</span>
-            </div>
-            <button class="btn-primary" id="send">
-              <span class="material-icons-round">send</span>
-              <span>שלח</span>
-            </button>
-          </div>
+                <!-- Input Area -->
+                <div class="input-area">
+                    <div class="input-container">
+                        <div class="input-wrapper">
+                            <button class="input-btn" id="attachBtn" title="צרף קובץ">
+                                <span class="material-icons-round">attach_file</span>
+                            </button>
+                            <div class="input-fields">
+                                <input type="text" class="input-url" id="urlInput" placeholder="כתובת אתר (אופציונלי)" dir="ltr">
+                                <textarea class="input-message" id="messageInput" placeholder="כתוב הוראות לסוכן..." rows="1"></textarea>
+                            </div>
+                            <button class="send-btn" id="sendBtn">
+                                <span class="material-icons-round">arrow_upward</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Files Sidebar -->
+            <aside class="files-sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-title">
+                        <span class="material-icons-round">folder</span>
+                        <span>קבצים</span>
+                    </div>
+                </div>
+
+                <div class="drop-zone" id="dropZone">
+                    <div class="drop-zone-icon">
+                        <span class="material-icons-round">cloud_upload</span>
+                    </div>
+                    <div class="drop-zone-text">
+                        <strong>גרור קבצים</strong> או לחץ
+                    </div>
+                    <div class="drop-zone-formats">
+                        <span class="format-tag">PDF</span>
+                        <span class="format-tag">DOCX</span>
+                        <span class="format-tag">XLSX</span>
+                        <span class="format-tag">PNG</span>
+                    </div>
+                    <input type="file" id="fileInput" hidden multiple accept=".pdf,.docx,.xlsx,.csv,.json,.txt,.png,.jpg,.jpeg,.gif,.webp">
+                </div>
+
+                <div class="files-list" id="filesList">
+                    <div class="no-files">
+                        <span class="material-icons-round">folder_open</span>
+                        <p>עדיין אין קבצים</p>
+                    </div>
+                </div>
+            </aside>
         </div>
-      </div>
     </div>
 
-    <div class="files-container glass-card">
-      <div class="floating-title">
-        <span class="material-icons-round">folder_open</span>
-        <h2>קבצים שנאספו</h2>
-      </div>
+    <script>
+        // ===== Element References =====
+        const messagesEl = document.getElementById('messages');
+        const messagesInner = document.getElementById('messagesInner');
+        const messageInput = document.getElementById('messageInput');
+        const urlInput = document.getElementById('urlInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const attachBtn = document.getElementById('attachBtn');
+        const filesList = document.getElementById('filesList');
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const statusNotification = document.getElementById('statusNotification');
+        const statusMessage = document.getElementById('statusMessage');
+        const statusIndicator = document.getElementById('statusIndicator');
+        const statusText = document.getElementById('statusText');
+        const artifactsBtn = document.getElementById('artifactsBtn');
+        const artifactsBadge = document.getElementById('artifactsBadge');
+        const panelOverlay = document.getElementById('panelOverlay');
+        const artifactsPanel = document.getElementById('artifactsPanel');
+        const panelClose = document.getElementById('panelClose');
+        const panelContent = document.getElementById('panelContent');
+        const panelTitleText = document.getElementById('panelTitleText');
+        const copyDataBtn = document.getElementById('copyDataBtn');
+        const downloadDataBtn = document.getElementById('downloadDataBtn');
+        const gdriveBtn = document.getElementById('gdriveBtn');
+        const gdriveIcon = document.getElementById('gdriveIcon');
+        const gdriveBtnText = document.getElementById('gdriveBtnText');
+        const onedriveBtn = document.getElementById('onedriveBtn');
+        const onedriveIcon = document.getElementById('onedriveIcon');
+        const onedriveBtnText = document.getElementById('onedriveBtnText');
+        const settingsModal = document.getElementById('settingsModal');
+        const settingsBody = document.getElementById('settingsBody');
+        const settingsTitle = document.getElementById('settingsTitle');
+        const settingsIcon = document.getElementById('settingsIcon');
+        const settingsClose = document.getElementById('settingsClose');
+        const settingsCancelBtn = document.getElementById('settingsCancelBtn');
+        const settingsSaveBtn = document.getElementById('settingsSaveBtn');
 
-      <div class="files-list" id="files">
-        <div class="no-files">
-          <span class="material-icons-round">cloud_download</span>
-          <p>עדיין אין קבצים.<br>התחל לאסוף מידע כדי לייצר קבצים.</p>
-        </div>
-      </div>
-    </div>
-  </main>
+        // ===== State =====
+        let isProcessing = false;
+        let currentSettingsProvider = null;
+        let artifactsData = null;
+        let gdriveConnected = false;
+        let onedriveConnected = false;
+        let messageRotationInterval = null;
+        let shuffledMessages = [];
+        let messageIndex = 0;
 
-  <script>
-    const messagesEl = document.getElementById('messages');
-    const inputEl = document.getElementById('input');
-    const urlInputEl = document.getElementById('urlInput');
-    const sendBtn = document.getElementById('send');
-    const filesEl = document.getElementById('files');
-    const progressEl = document.getElementById('progress');
-    const progressFill = document.getElementById('progressFill');
-    const progressText = document.getElementById('progressText');
+        // ===== Clever Hebrew Status Messages =====
+        const cleverMessages = [
+            'חושב עמוק...',
+            'מנתח את הבקשה...',
+            'סורק את המידע...',
+            'מחפש דפוסים מעניינים...',
+            'מעבד נתונים...',
+            'קורא בין השורות...',
+            'מחבר את הנקודות...',
+            'ממש רגע, יש לי רעיון...',
+            'בודק אפשרויות...',
+            'מתכנן את הצעד הבא...',
+            'עושה קסמים...',
+            'רק עוד רגע קט...',
+            'מרכיב את התשובה...',
+            'מלטש את הפרטים...',
+            'צולל לעומק הנושא...',
+            'אוסף את כל החלקים...',
+            'מסדר את המחשבות...',
+            'בונה תמונה מלאה...',
+            'מפענח את המידע...',
+            'עובד על זה בשבילך...',
+            'מריץ אלגוריתמים...',
+            'סוקר את האפשרויות...',
+            'מחשב מסלולים...',
+            'טוען נתונים...',
+            'ממפה את השטח...',
+            'מזהה תבניות...',
+            'מעמיק בפרטים...',
+            'שוקל חלופות...',
+            'מייצר תובנות...',
+            'מחפש את הזהב...'
+        ];
 
-    let isProcessing = false;
-
-    // מיפוי שמות כלים לעברית
-    const toolNames = {
-      'navigate_to_url': 'ניווט לאתר',
-      'extract_content': 'חילוץ מידע',
-      'click_element': 'לחיצה על אלמנט',
-      'fill_form': 'מילוי טופס',
-      'scroll_page': 'גלילה',
-      'take_screenshot': 'צילום מסך',
-      'get_page_text': 'קריאת טקסט הדף',
-      'get_page_links': 'איסוף קישורים',
-      'observe_page': 'סקירת הדף',
-      'save_report': 'שמירת דוח',
-      'ask_user': 'שאלה למשתמש'
-    };
-
-    // פורמט קריא לפרמטרים של כלי
-    function formatToolParams(tool, input) {
-      try {
-        const params = typeof input === 'string' ? JSON.parse(input) : input;
-
-        switch (tool) {
-          case 'navigate_to_url':
-            return `כתובת: ${params.url}`;
-          case 'extract_content':
-            return `מחפש: "${params.query}"`;
-          case 'click_element':
-            return `לוחץ על: "${params.description}"`;
-          case 'fill_form':
-            return `שדה: "${params.field}" ← ערך: "${params.value}"`;
-          case 'scroll_page':
-            return params.direction === 'down' ? 'גלילה למטה' : 'גלילה למעלה';
-          case 'take_screenshot':
-            return params.filename ? `שם: ${params.filename}` : 'צילום מסך';
-          case 'save_report':
-            return `קובץ: ${params.filename}`;
-          case 'get_page_text':
-          case 'get_page_links':
-          case 'observe_page':
-            return '';
-          default:
-            return '';
-        }
-      } catch {
-        return '';
-      }
-    }
-
-    // עיצוב מידע מובנה (מערך של אובייקטים) לטבלה
-    function formatStructuredData(data) {
-      if (!Array.isArray(data) || data.length === 0) return null;
-
-      // בדיקה שזה מערך של אובייקטים
-      if (typeof data[0] !== 'object') return null;
-
-      const keys = Object.keys(data[0]);
-      if (keys.length === 0) return null;
-
-      // מיפוי שמות שדות לעברית
-      const fieldNames = {
-        'name': 'שם',
-        'title': 'כותרת',
-        'status': 'סטטוס',
-        'date': 'תאריך',
-        'price': 'מחיר',
-        'url': 'קישור',
-        'description': 'תיאור',
-        'address': 'כתובת',
-        'phone': 'טלפון',
-        'email': 'אימייל',
-        'project': 'פרויקט',
-        'type': 'סוג',
-        'location': 'מיקום',
-        'number': 'מספר',
-        'id': 'מזהה'
-      };
-
-      let html = '<div class="data-table-container"><table class="data-table">';
-      html += '<thead><tr>';
-      keys.forEach(key => {
-        const displayName = fieldNames[key.toLowerCase()] || key;
-        html += `<th>${escapeHtml(displayName)}</th>`;
-      });
-      html += '</tr></thead><tbody>';
-
-      data.slice(0, 20).forEach(row => { // מגביל ל-20 שורות
-        html += '<tr>';
-        keys.forEach(key => {
-          let value = row[key];
-          if (typeof value === 'object') value = JSON.stringify(value);
-          if (value === null || value === undefined) value = '-';
-          html += `<td>${escapeHtml(String(value))}</td>`;
-        });
-        html += '</tr>';
-      });
-
-      html += '</tbody></table>';
-      if (data.length > 20) {
-        html += `<div class="table-note">מציג 20 מתוך ${data.length} רשומות</div>`;
-      }
-      html += '</div>';
-
-      return html;
-    }
-
-    // ניסיון לעצב תוכן JSON כטבלה אם אפשר
-    function formatResponseContent(content) {
-      // בדיקה אם זה JSON עם מערך של נתונים
-      try {
-        const parsed = JSON.parse(content);
-        if (Array.isArray(parsed) && parsed.length > 0 && typeof parsed[0] === 'object') {
-          return formatStructuredData(parsed);
-        }
-        // אם זה אובייקט עם מפתח שמכיל מערך
-        if (typeof parsed === 'object') {
-          for (const key of Object.keys(parsed)) {
-            if (Array.isArray(parsed[key]) && parsed[key].length > 0 && typeof parsed[key][0] === 'object') {
-              return formatStructuredData(parsed[key]);
+        // Shuffle array using Fisher-Yates algorithm
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
             }
-          }
+            return shuffled;
         }
-      } catch {
-        // לא JSON, מחזיר null
-      }
-      return null;
-    }
 
-    function addMessage(content, type, icon = null, toolInfo = null) {
-      const div = document.createElement('div');
-      div.className = `message ${type}`;
+        // ===== Tool Names Mapping =====
+        const toolNames = {
+            'navigate_to_url': 'ניווט לאתר',
+            'extract_content': 'חילוץ מידע',
+            'click_element': 'לחיצה על אלמנט',
+            'fill_form': 'מילוי טופס',
+            'scroll_page': 'גלילה',
+            'take_screenshot': 'צילום מסך',
+            'get_page_text': 'קריאת טקסט הדף',
+            'get_page_links': 'איסוף קישורים',
+            'observe_page': 'סקירת הדף',
+            'save_report': 'שמירת דוח',
+            'ask_user': 'שאלה למשתמש',
+            'gdrive_search_files': 'חיפוש ב-Drive',
+            'gdrive_read_file': 'קריאת קובץ מ-Drive',
+            'save_excel_report': 'שמירת Excel'
+        };
 
-      if (type === 'tool' && toolInfo) {
-        const hebrewName = toolNames[toolInfo.tool] || toolInfo.tool;
-        const params = formatToolParams(toolInfo.tool, toolInfo.input);
-        const displayText = params ? `${hebrewName}: ${params}` : hebrewName;
-        div.innerHTML = `<span class="material-icons-round">${icon}</span>${escapeHtml(displayText)}`;
-      } else if (type === 'tool' && icon) {
-        div.innerHTML = `<span class="material-icons-round">${icon}</span>${escapeHtml(content)}`;
-      } else if (type === 'assistant') {
-        // ניסיון לעצב תוכן מובנה
-        const formattedTable = formatResponseContent(content);
-        if (formattedTable) {
-          div.innerHTML = formattedTable;
-        } else {
-          div.textContent = content;
+        // ===== Utility Functions =====
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
         }
-      } else {
-        div.textContent = content;
-      }
 
-      messagesEl.appendChild(div);
-      messagesEl.scrollTop = messagesEl.scrollHeight;
-    }
+        function formatToolParams(tool, input) {
+            try {
+                const params = typeof input === 'string' ? JSON.parse(input) : input;
+                switch (tool) {
+                    case 'navigate_to_url': return `כתובת: ${params.url}`;
+                    case 'extract_content': return `מחפש: "${params.query}"`;
+                    case 'click_element': return `לוחץ על: "${params.description}"`;
+                    case 'fill_form': return `שדה: "${params.field}"`;
+                    case 'save_report': return `קובץ: ${params.filename || params.title}`;
+                    default: return '';
+                }
+            } catch {
+                return '';
+            }
+        }
 
-    function escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
-    }
+        function getFileIcon(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            const icons = {
+                'json': '{}',
+                'csv': '📊',
+                'xlsx': '📊',
+                'xls': '📊',
+                'docx': '📄',
+                'doc': '📄',
+                'pdf': '📑',
+                'txt': '📝',
+                'png': '🖼️',
+                'jpg': '🖼️',
+                'jpeg': '🖼️',
+                'gif': '🖼️',
+                'webp': '🖼️'
+            };
+            return icons[ext] || '📁';
+        }
 
-    function getFileIcon(filename) {
-      const ext = filename.split('.').pop().toLowerCase();
-      switch (ext) {
-        case 'json': return 'data_object';
-        case 'csv': return 'table_chart';
-        case 'txt': return 'description';
-        case 'png':
-        case 'jpg':
-        case 'jpeg': return 'image';
-        default: return 'insert_drive_file';
-      }
-    }
+        function getFileIconClass(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            return ext;
+        }
 
-    function updateFiles(files) {
-      if (files.length === 0) {
-        filesEl.innerHTML = `
-          <div class="no-files">
-            <span class="material-icons-round">cloud_download</span>
-            <p>עדיין אין קבצים.<br>התחל לאסוף מידע כדי לייצר קבצים.</p>
-          </div>
-        `;
-        return;
-      }
+        function formatFileSize(bytes) {
+            if (!bytes) return '';
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
 
-      filesEl.innerHTML = files.map(f => `
-        <div class="file-item">
-          <div class="file-icon">
-            <span class="material-icons-round">${getFileIcon(f)}</span>
-          </div>
-          <div class="file-info">
-            <div class="file-name">${escapeHtml(f)}</div>
-            <div class="file-meta">קובץ ${f.split('.').pop().toUpperCase()}</div>
-          </div>
-          <a href="/download/${encodeURIComponent(f)}" download class="file-download" title="הורדה">
-            <span class="material-icons-round">download</span>
-          </a>
-        </div>
-      `).join('');
-    }
+        function formatTimeAgo(timestamp) {
+            if (!timestamp) return '';
+            const diff = Date.now() - timestamp;
+            const minutes = Math.floor(diff / 60000);
+            if (minutes < 1) return 'עכשיו';
+            if (minutes < 60) return `לפני ${minutes} דק'`;
+            const hours = Math.floor(minutes / 60);
+            if (hours < 24) return `לפני ${hours} שע'`;
+            const days = Math.floor(hours / 24);
+            if (days === 1) return 'אתמול';
+            return `לפני ${days} ימים`;
+        }
 
-    async function fetchFiles() {
-      try {
-        const res = await fetch('/files');
-        const files = await res.json();
-        updateFiles(files);
-      } catch (err) {
-        console.error('Failed to fetch files:', err);
-      }
-    }
+        function getDisplayName(filename) {
+            // Remove path prefix and timestamp
+            let name = filename.replace(/^(uploads|screenshots)\//, '');
+            name = name.replace(/^\d+_/, '');
+            return name;
+        }
 
-    function showProgress(show, text = 'מעבד...', percent = 0) {
-      progressEl.style.display = show ? 'block' : 'none';
-      progressText.textContent = text;
-      progressFill.style.width = `${percent}%`;
-    }
+        // ===== Message Functions =====
+        function addMessage(content, type, toolInfo = null) {
+            const group = document.createElement('div');
+            group.className = `message-group ${type}`;
 
-    function updateStatus(text, isActive = true) {
-      const statusIndicator = document.querySelector('.status-indicator span:last-child');
-      const statusDot = document.querySelector('.status-dot');
-      statusIndicator.textContent = text;
-      statusDot.style.background = isActive ? 'var(--md-sys-color-success)' : 'var(--md-sys-color-primary)';
-    }
+            const message = document.createElement('div');
+            message.className = 'message';
 
-    async function sendMessage() {
-      const instruction = inputEl.value.trim();
-      const url = urlInputEl.value.trim();
+            if (type === 'tool' && toolInfo) {
+                // Tool card
+                const toolCard = document.createElement('div');
+                toolCard.className = 'tool-card';
+                const hebrewName = toolNames[toolInfo.tool] || toolInfo.tool;
+                const params = formatToolParams(toolInfo.tool, toolInfo.input);
+                toolCard.innerHTML = `
+                    <div class="tool-header">
+                        <div class="tool-icon">
+                            <span class="material-icons-round">settings_suggest</span>
+                        </div>
+                        <span class="tool-title">${escapeHtml(hebrewName)}${params ? ': ' + escapeHtml(params) : ''}</span>
+                    </div>
+                `;
+                messagesInner.appendChild(toolCard);
+                messagesEl.scrollTop = messagesEl.scrollHeight;
+                return;
+            }
 
-      if (!instruction || isProcessing) return;
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
 
-      // Build the query - if URL is provided, prepend navigation instruction
-      let query = instruction;
-      if (url) {
-        query = `נווט ל ${url} ו${instruction}`;
-      }
+            // Try to render tables for structured data
+            const tableHtml = formatStructuredData(content);
+            if (tableHtml && type === 'assistant') {
+                bubble.innerHTML = tableHtml;
+            } else {
+                bubble.textContent = content;
+            }
 
-      isProcessing = true;
-      sendBtn.disabled = true;
-      sendBtn.innerHTML = '<span class="loading-spinner"></span>';
-      inputEl.value = '';
-      urlInputEl.value = '';
+            message.appendChild(bubble);
+            group.appendChild(message);
+            messagesInner.appendChild(group);
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
 
-      // Show the user message with URL if provided
-      const displayMessage = url ? `${url}\n${instruction}` : instruction;
-      addMessage(displayMessage, 'user');
-      showProgress(true, 'שולח בקשה...', 10);
-      updateStatus('מעבד בקשה...');
+        function formatStructuredData(content) {
+            try {
+                const parsed = typeof content === 'string' ? JSON.parse(content) : content;
+                let data = null;
 
-      try {
-        const res = await fetch('/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ query })
+                if (Array.isArray(parsed) && parsed.length > 0 && typeof parsed[0] === 'object') {
+                    data = parsed;
+                } else if (parsed && parsed.results && Array.isArray(parsed.results)) {
+                    data = parsed.results;
+                }
+
+                if (!data || data.length === 0) return null;
+
+                const keys = Object.keys(data[0]).filter(k => !k.startsWith('_'));
+                if (keys.length === 0) return null;
+
+                // Update artifacts
+                updateArtifacts(data);
+
+                let html = '<div class="data-table-container"><table class="data-table">';
+                html += '<thead><tr>' + keys.map(k => `<th>${escapeHtml(k)}</th>`).join('') + '</tr></thead>';
+                html += '<tbody>';
+
+                data.slice(0, 10).forEach(row => {
+                    html += '<tr>';
+                    keys.forEach(k => {
+                        let val = row[k];
+                        if (typeof val === 'object') val = JSON.stringify(val);
+                        html += `<td>${escapeHtml(String(val ?? ''))}</td>`;
+                    });
+                    html += '</tr>';
+                });
+
+                html += '</tbody></table>';
+                if (data.length > 10) {
+                    html += `<div class="table-note">מציג 10 מתוך ${data.length} רשומות</div>`;
+                }
+                html += '</div>';
+
+                return html;
+            } catch {
+                return null;
+            }
+        }
+
+        // ===== Artifacts Panel =====
+        function updateArtifacts(data) {
+            artifactsData = data;
+            const count = Array.isArray(data) ? data.length : 0;
+
+            artifactsBadge.textContent = count;
+            artifactsBadge.classList.toggle('visible', count > 0);
+            // Button always enabled - shows empty state when no data
+
+            if (count > 0) {
+                populateArtifactsPanel(data);
+            } else {
+                // Reset to empty state
+                panelContent.innerHTML = `
+                    <div class="panel-empty">
+                        <span class="material-icons-round">inbox</span>
+                        <p>עדיין אין נתונים להצגה</p>
+                        <p style="font-size: var(--text-xs); margin-top: var(--space-2);">הסוכן יאסוף נתונים כאן</p>
+                    </div>
+                `;
+            }
+        }
+
+        function populateArtifactsPanel(data) {
+            if (!data || data.length === 0) {
+                panelContent.innerHTML = `
+                    <div class="panel-empty">
+                        <span class="material-icons-round">inbox</span>
+                        <p>עדיין אין נתונים להצגה</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const keys = Object.keys(data[0]).filter(k => !k.startsWith('_'));
+
+            let html = `
+                <div class="panel-table-container">
+                    <div class="panel-table-header">
+                        <div class="panel-table-title">
+                            <span class="material-icons-round" style="font-size: 16px;">grid_on</span>
+                            <span>טבלת נתונים</span>
+                        </div>
+                        <div class="panel-table-meta">${data.length} שורות • ${keys.length} עמודות</div>
+                    </div>
+                    <div class="panel-table-scroll">
+                        <table class="data-table">
+                            <thead><tr><th>#</th>${keys.map(k => `<th>${escapeHtml(k)}</th>`).join('')}</tr></thead>
+                            <tbody>
+            `;
+
+            data.forEach((row, idx) => {
+                html += `<tr><td>${idx + 1}</td>`;
+                keys.forEach(k => {
+                    let val = row[k];
+                    if (typeof val === 'object') val = JSON.stringify(val);
+                    html += `<td>${escapeHtml(String(val ?? ''))}</td>`;
+                });
+                html += '</tr>';
+            });
+
+            html += '</tbody></table></div></div>';
+            panelContent.innerHTML = html;
+        }
+
+        function openArtifactsPanel() {
+            panelOverlay.classList.add('visible');
+            artifactsPanel.classList.add('visible');
+        }
+
+        function closeArtifactsPanel() {
+            panelOverlay.classList.remove('visible');
+            artifactsPanel.classList.remove('visible');
+        }
+
+        // ===== Status Notification =====
+        function getNextMessage() {
+            // If we've shown all messages or haven't started, reshuffle
+            if (messageIndex >= shuffledMessages.length) {
+                shuffledMessages = shuffleArray(cleverMessages);
+                messageIndex = 0;
+            }
+            return shuffledMessages[messageIndex++];
+        }
+
+        function startStatusNotification() {
+            // Reset and shuffle messages
+            shuffledMessages = shuffleArray(cleverMessages);
+            messageIndex = 0;
+
+            // Show notification
+            statusNotification.classList.add('visible');
+            statusMessage.textContent = getNextMessage();
+
+            // Rotate messages every 2 seconds (faster for better variety feel)
+            messageRotationInterval = setInterval(() => {
+                statusMessage.style.animation = 'none';
+                statusMessage.offsetHeight; // Trigger reflow
+                statusMessage.style.animation = 'fadeText 0.5s ease-out';
+                statusMessage.textContent = getNextMessage();
+            }, 2000);
+        }
+
+        function stopStatusNotification() {
+            // Clear rotation interval
+            if (messageRotationInterval) {
+                clearInterval(messageRotationInterval);
+                messageRotationInterval = null;
+            }
+            // Hide notification
+            statusNotification.classList.remove('visible');
+        }
+
+        function setStatus(text, processing = false) {
+            statusText.textContent = text;
+            statusIndicator.classList.toggle('processing', processing);
+        }
+
+        // ===== Files Functions =====
+        async function fetchFiles() {
+            try {
+                const res = await fetch('/files');
+                const files = await res.json();
+                updateFilesList(files);
+            } catch (err) {
+                console.error('Failed to fetch files:', err);
+            }
+        }
+
+        function updateFilesList(files) {
+            if (!files || files.length === 0) {
+                filesList.innerHTML = `
+                    <div class="no-files">
+                        <span class="material-icons-round">folder_open</span>
+                        <p>עדיין אין קבצים</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filesList.innerHTML = `
+                <div class="files-section-title">קבצים אחרונים</div>
+                ${files.map(f => `
+                    <div class="file-item" data-source="${f.source || 'agent'}">
+                        <div class="file-icon ${getFileIconClass(f.name)}">${getFileIcon(f.name)}</div>
+                        <div class="file-info">
+                            <div class="file-name">${escapeHtml(getDisplayName(f.name))}</div>
+                            <div class="file-meta">${formatFileSize(f.size)} ${f.mtime ? '• ' + formatTimeAgo(f.mtime) : ''}</div>
+                        </div>
+                        <a href="/download/${encodeURIComponent(f.name)}" download class="file-action" title="הורד">
+                            <span class="material-icons-round" style="font-size: 16px;">download</span>
+                        </a>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        async function uploadFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                statusNotification.classList.add('visible');
+                statusMessage.textContent = `מעלה "${file.name}"...`;
+
+                const res = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    await fetchFiles();
+                    addMessage(`הקובץ "${file.name}" הועלה בהצלחה`, 'assistant');
+                } else {
+                    addMessage(`שגיאה בהעלאת הקובץ: ${data.error}`, 'assistant');
+                }
+            } catch (err) {
+                console.error('Upload error:', err);
+                addMessage(`שגיאה בהעלאת הקובץ: ${err.message}`, 'assistant');
+            } finally {
+                statusNotification.classList.remove('visible');
+            }
+        }
+
+        // ===== Send Message =====
+        async function sendMessage() {
+            const instruction = messageInput.value.trim();
+            const url = urlInput.value.trim();
+
+            if (!instruction || isProcessing) return;
+
+            let query = instruction;
+            if (url) {
+                query = `נווט ל ${url} ו${instruction}`;
+            }
+
+            isProcessing = true;
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<span class="loading-spinner"></span>';
+            messageInput.value = '';
+            urlInput.value = '';
+
+            const displayMessage = url ? `${url}\n${instruction}` : instruction;
+            addMessage(displayMessage, 'user');
+            startStatusNotification();
+            setStatus('מעבד...', true);
+
+            try {
+                const res = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query })
+                });
+
+                const data = await res.json();
+
+                if (data.toolCalls && data.toolCalls.length > 0) {
+                    data.toolCalls.forEach(tc => {
+                        addMessage('', 'tool', tc);
+                    });
+                }
+
+                if (data.question) {
+                    addMessage(data.question, 'question');
+                } else {
+                    addMessage(data.response, 'assistant');
+                }
+
+                await fetchFiles();
+                stopStatusNotification();
+            } catch (err) {
+                addMessage(`שגיאה: ${err.message}`, 'assistant');
+                stopStatusNotification();
+            } finally {
+                isProcessing = false;
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '<span class="material-icons-round">arrow_upward</span>';
+                setStatus('מוכן', false);
+            }
+        }
+
+        // ===== Google Drive OAuth =====
+        async function checkGdriveStatus() {
+            try {
+                const res = await fetch('/auth/gdrive/status');
+                const data = await res.json();
+
+                gdriveConnected = data.connected;
+
+                if (data.connected) {
+                    gdriveBtn.classList.add('connected');
+                    gdriveBtn.classList.remove('disconnected');
+                    gdriveIcon.textContent = 'cloud_done';
+                    gdriveBtn.title = 'מחובר ל-Google Drive';
+                } else {
+                    gdriveBtn.classList.remove('connected');
+                    gdriveBtn.classList.add('disconnected');
+                    gdriveIcon.textContent = 'cloud_off';
+                    gdriveBtn.title = data.configured ? 'לחץ להתחבר ל-Google Drive' : 'Google Drive לא מוגדר';
+                }
+            } catch (err) {
+                console.error('GDrive status error:', err);
+            }
+        }
+
+        gdriveBtn.addEventListener('click', () => openSettingsModal('gdrive'));
+
+        // ===== OneDrive OAuth =====
+        async function checkOnedriveStatus() {
+            try {
+                const res = await fetch('/auth/onedrive/status');
+                const data = await res.json();
+
+                onedriveConnected = data.connected;
+
+                if (data.connected) {
+                    onedriveBtn.classList.add('connected');
+                    onedriveBtn.classList.remove('disconnected');
+                    onedriveIcon.textContent = 'cloud_done';
+                    onedriveBtn.title = 'מחובר ל-OneDrive';
+                } else {
+                    onedriveBtn.classList.remove('connected');
+                    onedriveBtn.classList.add('disconnected');
+                    onedriveIcon.textContent = 'cloud_off';
+                    onedriveBtn.title = data.configured ? 'לחץ להתחבר ל-OneDrive' : 'OneDrive לא מוגדר';
+                }
+            } catch (err) {
+                console.error('OneDrive status error:', err);
+            }
+        }
+
+        onedriveBtn.addEventListener('click', () => openSettingsModal('onedrive'));
+
+        // ===== Settings Modal =====
+        function openSettingsModal(provider) {
+            currentSettingsProvider = provider;
+
+            if (provider === 'gdrive') {
+                settingsIcon.textContent = 'cloud';
+                settingsTitle.textContent = 'הגדרות Google Drive';
+                settingsBody.innerHTML = getGdriveSettingsContent();
+            } else {
+                settingsIcon.textContent = 'cloud_queue';
+                settingsTitle.textContent = 'הגדרות OneDrive';
+                settingsBody.innerHTML = getOnedriveSettingsContent();
+            }
+
+            settingsModal.classList.add('visible');
+        }
+
+        function closeSettingsModal() {
+            settingsModal.classList.remove('visible');
+            currentSettingsProvider = null;
+        }
+
+        function getGdriveSettingsContent() {
+            const statusClass = gdriveConnected ? 'connected' : 'disconnected';
+            const statusIcon = gdriveConnected ? 'check_circle' : 'cancel';
+            const statusText = gdriveConnected ? 'מחובר' : 'לא מחובר';
+
+            return `
+                <div class="settings-status ${statusClass}">
+                    <span class="material-icons-round">${statusIcon}</span>
+                    <span>סטטוס: ${statusText}</span>
+                </div>
+
+                ${gdriveConnected ? `
+                    <button class="settings-btn secondary" style="width: 100%; justify-content: center;" onclick="disconnectGdrive()">
+                        <span class="material-icons-round">link_off</span>
+                        התנתק מ-Google Drive
+                    </button>
+                ` : `
+                    <div class="settings-section">
+                        <div class="settings-section-title">
+                            <span class="material-icons-round">vpn_key</span>
+                            פרטי התחברות
+                        </div>
+                        <div class="settings-field">
+                            <label>Client ID</label>
+                            <input type="text" id="gdriveClientId" placeholder="xxxx.apps.googleusercontent.com" dir="ltr">
+                        </div>
+                        <div class="settings-field">
+                            <label>Client Secret</label>
+                            <input type="password" id="gdriveClientSecret" placeholder="GOCSPX-xxxxxxxxxxxx" dir="ltr">
+                        </div>
+                    </div>
+
+                    <div class="settings-instructions">
+                        <div class="settings-instructions-title">
+                            <span class="material-icons-round">help_outline</span>
+                            איך להשיג את הפרטים?
+                        </div>
+                        <ol>
+                            <li>היכנס ל-<a href="https://console.cloud.google.com" target="_blank">Google Cloud Console</a></li>
+                            <li>צור פרויקט חדש (או בחר קיים)</li>
+                            <li>לך ל-<strong>APIs & Services</strong> → <strong>Credentials</strong></li>
+                            <li>לחץ <strong>Create Credentials</strong> → <strong>OAuth client ID</strong></li>
+                            <li>בחר <strong>Web application</strong></li>
+                            <li>הוסף ל-<strong>Authorized redirect URIs</strong>:<br>
+                                <code>http://localhost:3000/auth/gdrive/callback</code></li>
+                            <li>העתק את ה-<strong>Client ID</strong> וה-<strong>Client Secret</strong></li>
+                            <li>חשוב: הפעל את <strong>Google Drive API</strong> בפרויקט</li>
+                        </ol>
+                    </div>
+                `}
+            `;
+        }
+
+        function getOnedriveSettingsContent() {
+            const statusClass = onedriveConnected ? 'connected' : 'disconnected';
+            const statusIcon = onedriveConnected ? 'check_circle' : 'cancel';
+            const statusText = onedriveConnected ? 'מחובר' : 'לא מחובר';
+
+            return `
+                <div class="settings-status ${statusClass}">
+                    <span class="material-icons-round">${statusIcon}</span>
+                    <span>סטטוס: ${statusText}</span>
+                </div>
+
+                ${onedriveConnected ? `
+                    <button class="settings-btn secondary" style="width: 100%; justify-content: center;" onclick="disconnectOnedrive()">
+                        <span class="material-icons-round">link_off</span>
+                        התנתק מ-OneDrive
+                    </button>
+                ` : `
+                    <div class="settings-section">
+                        <div class="settings-section-title">
+                            <span class="material-icons-round">vpn_key</span>
+                            פרטי התחברות
+                        </div>
+                        <div class="settings-field">
+                            <label>Application (Client) ID</label>
+                            <input type="text" id="onedriveClientId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" dir="ltr">
+                        </div>
+                        <div class="settings-field">
+                            <label>Client Secret (Value)</label>
+                            <input type="password" id="onedriveClientSecret" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" dir="ltr">
+                        </div>
+                    </div>
+
+                    <div class="settings-instructions">
+                        <div class="settings-instructions-title">
+                            <span class="material-icons-round">help_outline</span>
+                            איך להשיג את הפרטים?
+                        </div>
+                        <ol>
+                            <li>היכנס ל-<a href="https://portal.azure.com/#blade/Microsoft_AAD_RegisteredApps/ApplicationsListBlade" target="_blank">Azure Portal - App Registrations</a></li>
+                            <li>לחץ <strong>New registration</strong></li>
+                            <li>תן שם לאפליקציה ובחר <strong>Accounts in any organizational directory and personal Microsoft accounts</strong></li>
+                            <li>ב-<strong>Redirect URI</strong> בחר <strong>Web</strong> והכנס:<br>
+                                <code>http://localhost:3000/auth/onedrive/callback</code></li>
+                            <li>לחץ <strong>Register</strong></li>
+                            <li>העתק את ה-<strong>Application (client) ID</strong> מהמסך הראשי</li>
+                            <li>לך ל-<strong>Certificates & secrets</strong> → <strong>New client secret</strong></li>
+                            <li>העתק את ה-<strong>Value</strong> (לא את ה-Secret ID!)</li>
+                            <li>לך ל-<strong>API permissions</strong> → הוסף <strong>Files.ReadWrite</strong></li>
+                        </ol>
+                    </div>
+                `}
+            `;
+        }
+
+        async function saveSettings() {
+            if (!currentSettingsProvider) return;
+
+            let clientId, clientSecret, endpoint;
+
+            if (currentSettingsProvider === 'gdrive') {
+                clientId = document.getElementById('gdriveClientId')?.value?.trim();
+                clientSecret = document.getElementById('gdriveClientSecret')?.value?.trim();
+                endpoint = '/auth/gdrive/configure';
+            } else {
+                clientId = document.getElementById('onedriveClientId')?.value?.trim();
+                clientSecret = document.getElementById('onedriveClientSecret')?.value?.trim();
+                endpoint = '/auth/onedrive/configure';
+            }
+
+            if (!clientId || !clientSecret) {
+                alert('נא למלא את כל השדות');
+                return;
+            }
+
+            try {
+                settingsSaveBtn.disabled = true;
+                settingsSaveBtn.innerHTML = '<span class="loading-spinner" style="width:16px;height:16px;border-width:2px;"></span> שומר...';
+
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ clientId, clientSecret })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    closeSettingsModal();
+                    // Redirect to OAuth
+                    if (currentSettingsProvider === 'gdrive') {
+                        window.location.href = '/auth/gdrive';
+                    } else {
+                        window.location.href = '/auth/onedrive';
+                    }
+                } else {
+                    alert('שגיאה: ' + (data.error || 'לא ניתן לשמור את ההגדרות'));
+                }
+            } catch (err) {
+                console.error('Save settings error:', err);
+                alert('שגיאה בשמירת ההגדרות');
+            } finally {
+                settingsSaveBtn.disabled = false;
+                settingsSaveBtn.innerHTML = '<span class="material-icons-round">save</span> שמור הגדרות';
+            }
+        }
+
+        async function disconnectGdrive() {
+            if (confirm('האם להתנתק מ-Google Drive?')) {
+                await fetch('/auth/gdrive/disconnect', { method: 'POST' });
+                gdriveConnected = false;
+                gdriveBtn.classList.remove('connected');
+                gdriveBtn.classList.add('disconnected');
+                gdriveIcon.textContent = 'cloud_off';
+                closeSettingsModal();
+                checkGdriveStatus();
+            }
+        }
+
+        async function disconnectOnedrive() {
+            if (confirm('האם להתנתק מ-OneDrive?')) {
+                await fetch('/auth/onedrive/disconnect', { method: 'POST' });
+                onedriveConnected = false;
+                onedriveBtn.classList.remove('connected');
+                onedriveBtn.classList.add('disconnected');
+                onedriveIcon.textContent = 'cloud_off';
+                closeSettingsModal();
+                checkOnedriveStatus();
+            }
+        }
+
+        // Settings modal event listeners
+        settingsClose.addEventListener('click', closeSettingsModal);
+        settingsCancelBtn.addEventListener('click', closeSettingsModal);
+        settingsSaveBtn.addEventListener('click', saveSettings);
+        settingsModal.addEventListener('click', (e) => {
+            if (e.target === settingsModal) closeSettingsModal();
         });
 
-        showProgress(true, 'מקבל תשובה...', 50);
+        // ===== Event Listeners =====
 
-        const data = await res.json();
+        // Send message
+        sendBtn.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', e => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+        urlInput.addEventListener('keypress', e => {
+            if (e.key === 'Enter') {
+                if (urlInput.value.trim() && !messageInput.value.trim()) {
+                    messageInput.focus();
+                } else {
+                    sendMessage();
+                }
+            }
+        });
 
-        if (data.toolCalls && data.toolCalls.length > 0) {
-          showProgress(true, 'מבצע פעולות...', 70);
-          data.toolCalls.forEach(tc => {
-            let icon = 'build';
-            if (tc.tool.includes('navigate')) icon = 'explore';
-            else if (tc.tool.includes('extract')) icon = 'content_copy';
-            else if (tc.tool.includes('click')) icon = 'touch_app';
-            else if (tc.tool.includes('screenshot')) icon = 'photo_camera';
-            else if (tc.tool.includes('save')) icon = 'save';
-            else if (tc.tool.includes('scroll')) icon = 'swap_vert';
-            else if (tc.tool.includes('observe')) icon = 'visibility';
-            else if (tc.tool.includes('text')) icon = 'article';
-            else if (tc.tool.includes('links')) icon = 'link';
-            else if (tc.tool.includes('fill')) icon = 'edit';
+        // Auto-resize textarea
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
 
-            addMessage('', 'tool', icon, tc);
-          });
+        // File upload - attach button
+        attachBtn.addEventListener('click', () => fileInput.click());
+
+        // File upload - drop zone
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('drag-over');
+        });
+
+        dropZone.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            if (e.dataTransfer.files.length > 0) {
+                for (const file of e.dataTransfer.files) {
+                    await uploadFile(file);
+                }
+            }
+        });
+
+        fileInput.addEventListener('change', async (e) => {
+            if (e.target.files.length > 0) {
+                for (const file of e.target.files) {
+                    await uploadFile(file);
+                }
+                fileInput.value = '';
+            }
+        });
+
+        // Artifacts panel
+        artifactsBtn.addEventListener('click', openArtifactsPanel);
+        panelClose.addEventListener('click', closeArtifactsPanel);
+        panelOverlay.addEventListener('click', closeArtifactsPanel);
+
+        // Copy data
+        copyDataBtn.addEventListener('click', () => {
+            if (artifactsData) {
+                navigator.clipboard.writeText(JSON.stringify(artifactsData, null, 2));
+                copyDataBtn.innerHTML = '<span class="material-icons-round">check</span><span>הועתק!</span>';
+                setTimeout(() => {
+                    copyDataBtn.innerHTML = '<span class="material-icons-round">content_copy</span><span>העתק</span>';
+                }, 2000);
+            }
+        });
+
+        // Download Excel - trigger save_excel_report via chat
+        downloadDataBtn.addEventListener('click', async () => {
+            if (artifactsData && artifactsData.length > 0) {
+                closeArtifactsPanel();
+                messageInput.value = 'שמור את הנתונים כקובץ Excel';
+                sendMessage();
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeArtifactsPanel();
+        });
+
+        // URL params handling
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('gdrive') === 'connected') {
+            addMessage('התחברת בהצלחה ל-Google Drive!', 'assistant');
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        if (urlParams.get('onedrive') === 'connected') {
+            addMessage('התחברת בהצלחה ל-OneDrive!', 'assistant');
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        if (urlParams.get('error')) {
+            addMessage('שגיאה: ' + decodeURIComponent(urlParams.get('error')), 'assistant');
+            window.history.replaceState({}, document.title, window.location.pathname);
         }
 
-        showProgress(true, 'מסיים...', 90);
-
-        if (data.question) {
-          addMessage(data.question, 'question');
-        } else {
-          addMessage(data.response, 'assistant');
-        }
-
-        await fetchFiles();
-        showProgress(false);
-
-      } catch (err) {
-        addMessage(`שגיאה: ${err.message}`, 'assistant');
-        showProgress(false);
-      } finally {
-        isProcessing = false;
-        sendBtn.disabled = false;
-        sendBtn.innerHTML = '<span class="material-icons-round">send</span><span>שלח</span>';
-        updateStatus('מוכן לעבודה');
-      }
-    }
-
-    sendBtn.addEventListener('click', sendMessage);
-    inputEl.addEventListener('keypress', e => {
-      if (e.key === 'Enter') sendMessage();
-    });
-    urlInputEl.addEventListener('keypress', e => {
-      if (e.key === 'Enter') {
-        // Move focus to instruction field if URL is entered but instruction is empty
-        if (urlInputEl.value.trim() && !inputEl.value.trim()) {
-          inputEl.focus();
-        } else {
-          sendMessage();
-        }
-      }
-    });
-
-    // Initial file fetch
-    fetchFiles();
-
-    // === Google Drive Integration ===
-    const gdriveBtn = document.getElementById('gdriveBtn');
-    const gdriveBtnText = document.getElementById('gdriveBtnText');
-    let gdriveConnected = false;
-
-    async function checkGdriveStatus() {
-      try {
-        const res = await fetch('/auth/gdrive/status');
-        const data = await res.json();
-
-        gdriveConnected = data.connected;
-
-        if (data.connected) {
-          gdriveBtn.classList.add('connected');
-          gdriveBtnText.textContent = 'מחובר';
-          gdriveBtn.title = 'לחץ להתנתקות מ-Google Drive';
-        } else if (!data.configured) {
-          gdriveBtn.style.display = 'none'; // Hide if not configured
-        } else {
-          gdriveBtn.classList.remove('connected');
-          gdriveBtnText.textContent = 'Google Drive';
-          gdriveBtn.title = 'התחבר ל-Google Drive';
-        }
-      } catch (err) {
-        console.error('Failed to check Google Drive status:', err);
-      }
-    }
-
-    gdriveBtn.addEventListener('click', async () => {
-      if (gdriveConnected) {
-        // Disconnect
-        if (confirm('האם להתנתק מ-Google Drive?')) {
-          try {
-            await fetch('/auth/gdrive/disconnect', { method: 'POST' });
-            gdriveConnected = false;
-            gdriveBtn.classList.remove('connected');
-            gdriveBtnText.textContent = 'Google Drive';
-            gdriveBtn.title = 'התחבר ל-Google Drive';
-          } catch (err) {
-            console.error('Failed to disconnect:', err);
-          }
-        }
-      } else {
-        // Connect - redirect to OAuth
-        window.location.href = '/auth/gdrive';
-      }
-    });
-
-    // Check for URL params (connection status)
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('gdrive') === 'connected') {
-      addMessage('התחברת בהצלחה ל-Google Drive! עכשיו אני יכול לחפש ולקרוא קבצים מה-Drive שלך.', 'assistant');
-      // Clean URL
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
-    if (urlParams.get('error')) {
-      addMessage('שגיאה: ' + decodeURIComponent(urlParams.get('error')), 'assistant');
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
-
-    // Check Google Drive status on load
-    checkGdriveStatus();
-  </script>
+        // ===== Initialize =====
+        fetchFiles();
+        checkGdriveStatus();
+        checkOnedriveStatus();
+    </script>
 </body>
 </html>

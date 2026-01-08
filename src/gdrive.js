@@ -8,8 +8,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const CREDENTIALS_PATH = path.join(__dirname, '..', 'google-credentials.json');
 const TOKEN_PATH = path.join(__dirname, '..', 'google-token.json');
+const REDIRECT_URI = process.env.GOOGLE_REDIRECT_URI || 'http://localhost:3000/auth/gdrive/callback';
 
 // Scopes נדרשים
 const SCOPES = [
@@ -21,10 +21,10 @@ let driveClient = null;
 let docsClient = null;
 
 /**
- * בדיקה אם קובץ credentials קיים
+ * בדיקה אם credentials מוגדרים (environment variables)
  */
 export function hasCredentials() {
-  return fs.existsSync(CREDENTIALS_PATH);
+  return !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 }
 
 /**
@@ -35,13 +35,10 @@ async function getOAuth2Client() {
     return null;
   }
 
-  const credentials = JSON.parse(fs.readFileSync(CREDENTIALS_PATH, 'utf-8'));
-  const { client_id, client_secret, redirect_uris } = credentials.installed || credentials.web;
-
   const oAuth2Client = new google.auth.OAuth2(
-    client_id,
-    client_secret,
-    redirect_uris ? redirect_uris[0] : 'http://localhost:3000/auth/google/callback'
+    process.env.GOOGLE_CLIENT_ID,
+    process.env.GOOGLE_CLIENT_SECRET,
+    REDIRECT_URI
   );
 
   // בדיקה אם יש טוקן שמור
@@ -74,16 +71,13 @@ async function getOAuth2Client() {
  */
 export function getAuthUrl() {
   if (!hasCredentials()) {
-    throw new Error('חסר קובץ google-credentials.json. הורד אותו מ-Google Cloud Console.');
+    throw new Error('חסרים פרטי התחברות ל-Google. הגדר GOOGLE_CLIENT_ID ו-GOOGLE_CLIENT_SECRET.');
   }
 
-  const credentials = JSON.parse(fs.readFileSync(CREDENTIALS_PATH, 'utf-8'));
-  const { client_id, client_secret, redirect_uris } = credentials.installed || credentials.web;
-
   const oAuth2Client = new google.auth.OAuth2(
-    client_id,
-    client_secret,
-    redirect_uris ? redirect_uris[0] : 'http://localhost:3000/auth/google/callback'
+    process.env.GOOGLE_CLIENT_ID,
+    process.env.GOOGLE_CLIENT_SECRET,
+    REDIRECT_URI
   );
 
   return oAuth2Client.generateAuthUrl({
@@ -98,16 +92,13 @@ export function getAuthUrl() {
  */
 export async function saveAuthToken(code) {
   if (!hasCredentials()) {
-    throw new Error('חסר קובץ google-credentials.json');
+    throw new Error('חסרים פרטי התחברות ל-Google');
   }
 
-  const credentials = JSON.parse(fs.readFileSync(CREDENTIALS_PATH, 'utf-8'));
-  const { client_id, client_secret, redirect_uris } = credentials.installed || credentials.web;
-
   const oAuth2Client = new google.auth.OAuth2(
-    client_id,
-    client_secret,
-    redirect_uris ? redirect_uris[0] : 'http://localhost:3000/auth/google/callback'
+    process.env.GOOGLE_CLIENT_ID,
+    process.env.GOOGLE_CLIENT_SECRET,
+    REDIRECT_URI
   );
 
   const { tokens } = await oAuth2Client.getToken(code);

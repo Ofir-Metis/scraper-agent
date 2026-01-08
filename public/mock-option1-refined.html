@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>סוכן איסוף מידע | עיצוב מעודכן</title>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <style>
+        :root {
+            /* Refined Color Palette */
+            --color-bg: #0a0b0d;
+            --color-surface: #12141a;
+            --color-surface-elevated: #1a1d24;
+            --color-surface-hover: #22262f;
+            --color-border: rgba(255, 255, 255, 0.06);
+            --color-border-subtle: rgba(255, 255, 255, 0.03);
+
+            --color-text-primary: #f0f2f5;
+            --color-text-secondary: #9ca3b0;
+            --color-text-tertiary: #6b7280;
+
+            --color-accent: #6b8afd;
+            --color-accent-soft: rgba(107, 138, 253, 0.12);
+            --color-accent-hover: rgba(107, 138, 253, 0.18);
+
+            --color-user-bubble: #6b8afd;
+            --color-user-text: #ffffff;
+
+            --color-assistant-bubble: #1e2128;
+            --color-assistant-text: #f0f2f5;
+
+            --color-success: #34d399;
+            --color-warning: #fbbf24;
+            --color-error: #f87171;
+
+            /* Typography */
+            --font-sans: 'Heebo', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'Fira Code', monospace;
+
+            --text-xs: 0.75rem;
+            --text-sm: 0.875rem;
+            --text-base: 0.9375rem;  /* 15px - slightly smaller for density */
+            --text-lg: 1.125rem;
+
+            --leading-tight: 1.4;
+            --leading-normal: 1.5;
+
+            /* Spacing - Tighter */
+            --space-1: 0.25rem;
+            --space-2: 0.5rem;
+            --space-3: 0.75rem;
+            --space-4: 1rem;
+            --space-5: 1.25rem;
+            --space-6: 1.5rem;
+
+            /* Sizing */
+            --message-max-width: 70ch;
+            --header-height: 56px;
+            --sidebar-width: 280px;
+            --panel-width: 520px;
+
+            /* Border Radius */
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --radius-xl: 18px;
+
+            /* Shadows */
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.3);
+            --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.4);
+
+            /* Transitions */
+            --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--color-bg);
+            color: var(--color-text-primary);
+            line-height: var(--leading-normal);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Layout */
+        .app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            height: var(--header-height);
+            padding: 0 var(--space-4);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            flex-shrink: 0;
+        }
+
+        .header-start {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .logo-icon {
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, var(--color-accent) 0%, #a78bfa 100%);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .logo-icon .material-icons-round {
+            font-size: 20px;
+        }
+
+        .logo-text {
+            font-size: var(--text-lg);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+            padding: var(--space-1) var(--space-2);
+            background: rgba(52, 211, 153, 0.1);
+            border-radius: 12px;
+            font-size: var(--text-xs);
+            color: var(--color-success);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--color-success);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .header-center {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        /* Artifacts Button in Header */
+        .artifacts-btn {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-2) var(--space-3);
+            background: var(--color-accent-soft);
+            border: 1px solid rgba(107, 138, 253, 0.3);
+            border-radius: var(--radius-md);
+            color: var(--color-accent);
+            font-family: inherit;
+            font-size: var(--text-sm);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .artifacts-btn:hover {
+            background: var(--color-accent-hover);
+            border-color: var(--color-accent);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(107, 138, 253, 0.2);
+        }
+
+        .artifacts-btn .material-icons-round {
+            font-size: 18px;
+        }
+
+        .artifacts-btn .badge {
+            padding: 2px 6px;
+            background: var(--color-accent);
+            color: white;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .header-end {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .header-btn {
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+            padding: var(--space-1) var(--space-2);
+            background: transparent;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            color: var(--color-text-secondary);
+            font-family: inherit;
+            font-size: var(--text-xs);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .header-btn:hover {
+            background: var(--color-surface-hover);
+            color: var(--color-text-primary);
+        }
+
+        .header-btn.connected {
+            background: rgba(52, 211, 153, 0.08);
+            border-color: rgba(52, 211, 153, 0.2);
+            color: var(--color-success);
+        }
+
+        .header-btn .material-icons-round {
+            font-size: 16px;
+        }
+
+        /* Main Layout with Sidebar */
+        .main-layout {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Files Sidebar */
+        .files-sidebar {
+            width: var(--sidebar-width);
+            background: var(--color-surface);
+            border-left: 1px solid var(--color-border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            padding: var(--space-3) var(--space-4);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-title {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-size: var(--text-sm);
+            font-weight: 500;
+        }
+
+        .sidebar-title .material-icons-round {
+            font-size: 18px;
+            color: var(--color-accent);
+        }
+
+        /* Drop Zone */
+        .drop-zone {
+            margin: var(--space-3);
+            padding: var(--space-4);
+            border: 2px dashed var(--color-border);
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-2);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-align: center;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            border-color: var(--color-accent);
+            background: var(--color-accent-soft);
+        }
+
+        .drop-zone-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--color-surface-elevated);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-accent);
+        }
+
+        .drop-zone-text {
+            font-size: var(--text-sm);
+            color: var(--color-text-secondary);
+        }
+
+        .drop-zone-text strong {
+            color: var(--color-accent);
+        }
+
+        .drop-zone-formats {
+            display: flex;
+            gap: var(--space-1);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .format-tag {
+            padding: 2px 6px;
+            background: var(--color-surface-elevated);
+            border-radius: 4px;
+            font-size: 10px;
+            color: var(--color-text-tertiary);
+        }
+
+        /* Files List */
+        .files-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--space-2);
+        }
+
+        .files-section-title {
+            padding: var(--space-2) var(--space-2);
+            font-size: var(--text-xs);
+            color: var(--color-text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-2);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .file-item:hover {
+            background: var(--color-surface-hover);
+        }
+
+        .file-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .file-icon.xlsx { background: rgba(34, 197, 94, 0.15); }
+        .file-icon.docx { background: rgba(59, 130, 246, 0.15); }
+        .file-icon.pdf { background: rgba(239, 68, 68, 0.15); }
+        .file-icon.png { background: rgba(168, 85, 247, 0.15); }
+
+        .file-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .file-name {
+            font-size: var(--text-sm);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-meta {
+            font-size: var(--text-xs);
+            color: var(--color-text-tertiary);
+        }
+
+        .file-action {
+            opacity: 0;
+            padding: var(--space-1);
+            background: none;
+            border: none;
+            color: var(--color-text-tertiary);
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: all var(--transition-fast);
+        }
+
+        .file-item:hover .file-action {
+            opacity: 1;
+        }
+
+        .file-action:hover {
+            background: var(--color-surface-elevated);
+            color: var(--color-text-primary);
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        /* Messages Container - Tighter spacing */
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--space-3) var(--space-4);
+        }
+
+        .messages-inner {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);  /* Tighter gap between message groups */
+        }
+
+        /* Message Groups - Tighter */
+        .message-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-1);  /* Very tight between consecutive messages */
+        }
+
+        .message-group.user {
+            align-items: flex-start;
+        }
+
+        .message-group.assistant {
+            align-items: flex-end;
+        }
+
+        /* Message Bubble - Compact */
+        .message {
+            max-width: var(--message-max-width);
+            animation: messageIn 0.2s ease-out;
+        }
+
+        @keyframes messageIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-bubble {
+            padding: var(--space-2) var(--space-3);  /* Tighter padding */
+            border-radius: var(--radius-lg);
+            font-size: var(--text-base);
+            line-height: var(--leading-normal);
+        }
+
+        .message-group.user .message-bubble {
+            background: var(--color-user-bubble);
+            color: var(--color-user-text);
+            border-bottom-right-radius: var(--radius-sm);
+        }
+
+        .message-group.assistant .message-bubble {
+            background: var(--color-assistant-bubble);
+            color: var(--color-assistant-text);
+            border-bottom-left-radius: var(--radius-sm);
+        }
+
+        .message-group .message:not(:first-child) .message-bubble {
+            border-radius: var(--radius-lg);
+        }
+
+        .message-group.user .message:not(:first-child) .message-bubble {
+            border-top-right-radius: var(--radius-sm);
+            border-bottom-right-radius: var(--radius-sm);
+        }
+
+        .message-group.assistant .message:not(:first-child) .message-bubble {
+            border-top-left-radius: var(--radius-sm);
+            border-bottom-left-radius: var(--radius-sm);
+        }
+
+        .message-meta {
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+            margin-top: 2px;
+            padding: 0 var(--space-1);
+            font-size: 11px;
+            color: var(--color-text-tertiary);
+        }
+
+        /* File Card in Message - Compact */
+        .message-file {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            margin-top: var(--space-2);
+            padding: var(--space-2);
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: background var(--transition-fast);
+        }
+
+        .message-file:hover {
+            background: rgba(0, 0, 0, 0.25);
+        }
+
+        .message-file-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .message-file-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .message-file-name {
+            font-size: var(--text-sm);
+            font-weight: 500;
+        }
+
+        .message-file-meta {
+            font-size: var(--text-xs);
+            opacity: 0.7;
+        }
+
+        .message-file-actions {
+            display: flex;
+            gap: 2px;
+        }
+
+        .file-action-btn {
+            width: 28px;
+            height: 28px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: var(--radius-sm);
+            color: inherit;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+        }
+
+        .file-action-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .file-action-btn .material-icons-round {
+            font-size: 16px;
+        }
+
+        /* Tool Card - Compact */
+        .tool-card {
+            max-width: 500px;
+            margin: var(--space-2) auto;
+            padding: var(--space-3);
+            background: var(--color-surface-elevated);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+        }
+
+        .tool-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            margin-bottom: var(--space-2);
+        }
+
+        .tool-icon {
+            width: 28px;
+            height: 28px;
+            background: var(--color-accent-soft);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-accent);
+        }
+
+        .tool-icon .material-icons-round {
+            font-size: 16px;
+        }
+
+        .tool-title {
+            flex: 1;
+            font-size: var(--text-sm);
+            font-weight: 500;
+        }
+
+        .tool-toggle {
+            background: none;
+            border: none;
+            color: var(--color-text-tertiary);
+            cursor: pointer;
+            padding: 2px;
+            border-radius: var(--radius-sm);
+        }
+
+        .tool-toggle .material-icons-round {
+            font-size: 18px;
+            transition: transform var(--transition-fast);
+        }
+
+        .tool-toggle.expanded .material-icons-round {
+            transform: rotate(180deg);
+        }
+
+        .tool-steps {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-1);
+        }
+
+        .tool-step {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-1) 0;
+            font-size: var(--text-sm);
+            color: var(--color-text-secondary);
+        }
+
+        .tool-step-indicator {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .tool-step-indicator.done {
+            background: var(--color-success);
+            color: white;
+        }
+
+        .tool-step-indicator.done .material-icons-round {
+            font-size: 12px;
+        }
+
+        /* Typing Indicator */
+        .typing {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-2) var(--space-3);
+            background: var(--color-assistant-bubble);
+            border-radius: var(--radius-lg);
+            border-bottom-left-radius: var(--radius-sm);
+            max-width: fit-content;
+            align-self: flex-end;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 3px;
+        }
+
+        .typing-dots span {
+            width: 6px;
+            height: 6px;
+            background: var(--color-text-tertiary);
+            border-radius: 50%;
+            animation: typingDot 1.4s ease-in-out infinite;
+        }
+
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingDot {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-3px); opacity: 1; }
+        }
+
+        /* Input Area - Compact */
+        .input-area {
+            padding: var(--space-3) var(--space-4);
+            background: var(--color-surface);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .input-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: flex-end;
+            gap: var(--space-2);
+            padding: var(--space-2);
+            background: var(--color-surface-elevated);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-xl);
+            transition: all var(--transition-fast);
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 2px var(--color-accent-soft);
+        }
+
+        .input-btn {
+            width: 36px;
+            height: 36px;
+            background: transparent;
+            border: none;
+            border-radius: var(--radius-md);
+            color: var(--color-text-tertiary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+            flex-shrink: 0;
+        }
+
+        .input-btn:hover {
+            background: var(--color-surface-hover);
+            color: var(--color-text-primary);
+        }
+
+        .input-btn .material-icons-round {
+            font-size: 20px;
+        }
+
+        .input-fields {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .input-url {
+            padding: var(--space-1) 0;
+            background: none;
+            border: none;
+            border-bottom: 1px solid var(--color-border-subtle);
+            color: var(--color-accent);
+            font-family: var(--font-mono);
+            font-size: var(--text-sm);
+            direction: ltr;
+            text-align: right;
+            outline: none;
+        }
+
+        .input-url::placeholder {
+            color: var(--color-text-tertiary);
+        }
+
+        .input-message {
+            padding: var(--space-1) 0;
+            background: none;
+            border: none;
+            color: var(--color-text-primary);
+            font-family: inherit;
+            font-size: var(--text-base);
+            line-height: var(--leading-normal);
+            resize: none;
+            outline: none;
+            min-height: 22px;
+            max-height: 120px;
+        }
+
+        .input-message::placeholder {
+            color: var(--color-text-tertiary);
+        }
+
+        .send-btn {
+            width: 36px;
+            height: 36px;
+            background: var(--color-accent);
+            border: none;
+            border-radius: var(--radius-md);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(107, 138, 253, 0.3);
+        }
+
+        .send-btn .material-icons-round {
+            font-size: 20px;
+        }
+
+        /* Floating Panel Overlay */
+        .panel-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-slow);
+            z-index: 100;
+        }
+
+        .panel-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Floating Artifacts Panel */
+        .artifacts-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.95);
+            width: var(--panel-width);
+            max-width: calc(100vw - var(--space-6) * 2);
+            max-height: calc(100vh - var(--space-6) * 2);
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl);
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-slow);
+            z-index: 101;
+            overflow: hidden;
+        }
+
+        .artifacts-panel.visible {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-3) var(--space-4);
+            border-bottom: 1px solid var(--color-border);
+            background: var(--color-surface-elevated);
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-weight: 600;
+            font-size: var(--text-base);
+        }
+
+        .panel-title .material-icons-round {
+            color: var(--color-accent);
+            font-size: 20px;
+        }
+
+        .panel-close {
+            width: 28px;
+            height: 28px;
+            background: transparent;
+            border: none;
+            border-radius: var(--radius-sm);
+            color: var(--color-text-tertiary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+        }
+
+        .panel-close:hover {
+            background: var(--color-surface-hover);
+            color: var(--color-text-primary);
+        }
+
+        .panel-tabs {
+            display: flex;
+            padding: var(--space-1) var(--space-3);
+            gap: var(--space-1);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .panel-tab {
+            padding: var(--space-1) var(--space-3);
+            background: transparent;
+            border: none;
+            border-radius: var(--radius-sm);
+            color: var(--color-text-secondary);
+            font-family: inherit;
+            font-size: var(--text-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .panel-tab:hover {
+            background: var(--color-surface-hover);
+        }
+
+        .panel-tab.active {
+            background: var(--color-accent-soft);
+            color: var(--color-accent);
+        }
+
+        .panel-content {
+            flex: 1;
+            overflow: auto;
+            padding: var(--space-3);
+        }
+
+        /* Table Preview */
+        .table-preview {
+            background: var(--color-surface-elevated);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .table-preview-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-2) var(--space-3);
+            background: var(--color-surface-hover);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .table-preview-title {
+            font-size: var(--text-sm);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .table-preview-meta {
+            font-size: var(--text-xs);
+            color: var(--color-text-tertiary);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: var(--text-sm);
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: var(--space-2) var(--space-3);
+            text-align: right;
+            border-bottom: 1px solid var(--color-border-subtle);
+        }
+
+        .data-table th {
+            background: rgba(107, 138, 253, 0.05);
+            font-weight: 500;
+            color: var(--color-accent);
+            position: sticky;
+            top: 0;
+        }
+
+        .data-table tr:hover {
+            background: var(--color-surface-hover);
+        }
+
+        .data-table td:first-child {
+            color: var(--color-text-tertiary);
+            font-family: var(--font-mono);
+            font-size: var(--text-xs);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+        }
+
+        .status-badge.active {
+            background: rgba(52, 211, 153, 0.1);
+            color: var(--color-success);
+        }
+
+        .status-badge.pending {
+            background: rgba(251, 191, 36, 0.1);
+            color: var(--color-warning);
+        }
+
+        .panel-footer {
+            display: flex;
+            gap: var(--space-2);
+            padding: var(--space-3);
+            border-top: 1px solid var(--color-border);
+            background: var(--color-surface);
+        }
+
+        .panel-action-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-2);
+            padding: var(--space-2) var(--space-3);
+            background: var(--color-surface-elevated);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            color: var(--color-text-primary);
+            font-family: inherit;
+            font-size: var(--text-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .panel-action-btn:hover {
+            background: var(--color-surface-hover);
+            border-color: var(--color-accent);
+        }
+
+        .panel-action-btn.primary {
+            background: var(--color-accent);
+            border-color: var(--color-accent);
+            color: white;
+        }
+
+        .panel-action-btn.primary:hover {
+            box-shadow: 0 4px 12px rgba(107, 138, 253, 0.3);
+        }
+
+        .panel-action-btn .material-icons-round {
+            font-size: 16px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--color-surface-hover);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--color-text-tertiary);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .files-sidebar {
+                width: 240px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .files-sidebar {
+                display: none;
+            }
+
+            .logo-text {
+                display: none;
+            }
+
+            .artifacts-panel {
+                width: calc(100vw - var(--space-4) * 2);
+                max-height: calc(100vh - var(--space-4) * 2);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Panel Overlay -->
+    <div class="panel-overlay" id="panelOverlay" onclick="closePanel()"></div>
+
+    <!-- Floating Artifacts Panel -->
+    <div class="artifacts-panel" id="artifactsPanel">
+        <div class="panel-header">
+            <div class="panel-title">
+                <span class="material-icons-round">table_chart</span>
+                <span>נתוני לקוחות</span>
+            </div>
+            <button class="panel-close" onclick="closePanel()">
+                <span class="material-icons-round">close</span>
+            </button>
+        </div>
+        <div class="panel-tabs">
+            <button class="panel-tab active">תצוגה מקדימה</button>
+            <button class="panel-tab">קוד</button>
+            <button class="panel-tab">JSON</button>
+        </div>
+        <div class="panel-content">
+            <div class="table-preview">
+                <div class="table-preview-header">
+                    <div class="table-preview-title">
+                        <span class="material-icons-round" style="font-size: 16px;">grid_on</span>
+                        <span>טבלת נתונים</span>
+                    </div>
+                    <div class="table-preview-meta">62 שורות • 5 עמודות</div>
+                </div>
+                <div style="max-height: 350px; overflow: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>שם מלא</th>
+                                <th>טלפון</th>
+                                <th>עיר</th>
+                                <th>סטטוס</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1</td><td>דוד כהן</td><td dir="ltr">054-1234567</td><td>תל אביב</td><td><span class="status-badge active">פעיל</span></td></tr>
+                            <tr><td>2</td><td>שרה לוי</td><td dir="ltr">052-9876543</td><td>חיפה</td><td><span class="status-badge active">פעיל</span></td></tr>
+                            <tr><td>3</td><td>יוסי מזרחי</td><td dir="ltr">050-5555555</td><td>ירושלים</td><td><span class="status-badge pending">ממתין</span></td></tr>
+                            <tr><td>4</td><td>רחל אברהם</td><td dir="ltr">053-1112222</td><td>באר שבע</td><td><span class="status-badge active">פעיל</span></td></tr>
+                            <tr><td>5</td><td>משה פרץ</td><td dir="ltr">058-3334444</td><td>נתניה</td><td><span class="status-badge active">פעיל</span></td></tr>
+                            <tr><td>6</td><td>מיכל גולן</td><td dir="ltr">054-7778888</td><td>רמת גן</td><td><span class="status-badge active">פעיל</span></td></tr>
+                            <tr><td>7</td><td>אבי שמעון</td><td dir="ltr">052-4445555</td><td>פתח תקווה</td><td><span class="status-badge active">פעיל</span></td></tr>
+                            <tr><td>8</td><td>נועה ברק</td><td dir="ltr">050-6667777</td><td>ראשון לציון</td><td><span class="status-badge pending">ממתין</span></td></tr>
+                            <tr><td>9</td><td>עמית דגן</td><td dir="ltr">054-8889999</td><td>אשדוד</td><td><span class="status-badge active">פעיל</span></td></tr>
+                            <tr><td>10</td><td>תמר שלום</td><td dir="ltr">052-1231234</td><td>הרצליה</td><td><span class="status-badge active">פעיל</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="panel-footer">
+            <button class="panel-action-btn">
+                <span class="material-icons-round">content_copy</span>
+                <span>העתק</span>
+            </button>
+            <button class="panel-action-btn primary">
+                <span class="material-icons-round">download</span>
+                <span>הורד Excel</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-start">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <span class="material-icons-round">auto_awesome</span>
+                    </div>
+                    <span class="logo-text">סוכן איסוף מידע</span>
+                </div>
+                <div class="status">
+                    <span class="status-dot"></span>
+                    <span>מוכן</span>
+                </div>
+            </div>
+
+            <!-- Artifacts Button - Prominent in Header -->
+            <div class="header-center">
+                <button class="artifacts-btn" onclick="openPanel()">
+                    <span class="material-icons-round">widgets</span>
+                    <span>ארטיפקטים</span>
+                    <span class="badge">62</span>
+                </button>
+            </div>
+
+            <div class="header-end">
+                <button class="header-btn connected">
+                    <span class="material-icons-round">cloud_done</span>
+                    <span>Drive</span>
+                </button>
+                <button class="header-btn">
+                    <span class="material-icons-round">cloud_off</span>
+                    <span>OneDrive</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Layout -->
+        <div class="main-layout">
+            <!-- Chat Area -->
+            <main class="chat-area">
+                <div class="messages" id="messages">
+                    <div class="messages-inner">
+                        <!-- User Message Group -->
+                        <div class="message-group user">
+                            <div class="message">
+                                <div class="message-bubble">היי, אני צריך לאסוף את כל פרטי הלקוחות מהאתר example.co.il כולל שם, טלפון, עיר וסטטוס</div>
+                                <div class="message-meta"><span>10:30</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Tool Card -->
+                        <div class="tool-card">
+                            <div class="tool-header">
+                                <div class="tool-icon">
+                                    <span class="material-icons-round">settings_suggest</span>
+                                </div>
+                                <span class="tool-title">מבצע פעולות</span>
+                                <button class="tool-toggle expanded" onclick="this.classList.toggle('expanded'); this.closest('.tool-card').querySelector('.tool-steps').classList.toggle('collapsed')">
+                                    <span class="material-icons-round">expand_more</span>
+                                </button>
+                            </div>
+                            <div class="tool-steps">
+                                <div class="tool-step">
+                                    <div class="tool-step-indicator done"><span class="material-icons-round">check</span></div>
+                                    <span>ניווט לאתר example.co.il</span>
+                                </div>
+                                <div class="tool-step">
+                                    <div class="tool-step-indicator done"><span class="material-icons-round">check</span></div>
+                                    <span>ניתוח מבנה הדף וזיהוי טבלת נתונים</span>
+                                </div>
+                                <div class="tool-step">
+                                    <div class="tool-step-indicator done"><span class="material-icons-round">check</span></div>
+                                    <span>חילוץ נתונים מ-5 עמודים</span>
+                                </div>
+                                <div class="tool-step">
+                                    <div class="tool-step-indicator done"><span class="material-icons-round">check</span></div>
+                                    <span>עיבוד ואיחוד 62 רשומות</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Assistant Message Group -->
+                        <div class="message-group assistant">
+                            <div class="message">
+                                <div class="message-bubble">מצאתי 62 לקוחות ב-5 עמודים! איספתי את כל הפרטים: שם, טלפון, עיר וסטטוס. לחץ על כפתור "ארטיפקטים" בראש המסך לצפייה בנתונים.</div>
+                                <div class="message-meta"><span>10:32</span><span>•</span><span>62 תוצאות</span></div>
+                            </div>
+                        </div>
+
+                        <!-- User Messages -->
+                        <div class="message-group user">
+                            <div class="message">
+                                <div class="message-bubble">מעולה! תוכל לייצא את זה לאקסל?</div>
+                            </div>
+                            <div class="message">
+                                <div class="message-bubble">
+                                    גם צרפתי קובץ עם לקוחות נוספים למיזוג
+                                    <div class="message-file">
+                                        <div class="message-file-icon">📊</div>
+                                        <div class="message-file-info">
+                                            <div class="message-file-name">לקוחות_נוספים.xlsx</div>
+                                            <div class="message-file-meta">24 KB • 15 שורות</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="message-meta"><span>10:33</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Assistant Message -->
+                        <div class="message-group assistant">
+                            <div class="message">
+                                <div class="message-bubble">
+                                    מיזגתי את הנתונים ויצרתי קובץ Excel עם כל 77 הלקוחות:
+                                    <div class="message-file">
+                                        <div class="message-file-icon">📊</div>
+                                        <div class="message-file-info">
+                                            <div class="message-file-name">לקוחות_ממוזגים.xlsx</div>
+                                            <div class="message-file-meta">52 KB • 77 שורות</div>
+                                        </div>
+                                        <div class="message-file-actions">
+                                            <button class="file-action-btn" title="הורד"><span class="material-icons-round">download</span></button>
+                                            <button class="file-action-btn" title="שמור ל-Drive"><span class="material-icons-round">cloud_upload</span></button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="message-meta"><span>10:34</span></div>
+                            </div>
+                        </div>
+
+                        <!-- More messages for density demo -->
+                        <div class="message-group user">
+                            <div class="message">
+                                <div class="message-bubble">תודה! עכשיו אני צריך גם לסרוק את אתר המתחרים ולהשוות מחירים</div>
+                                <div class="message-meta"><span>10:35</span></div>
+                            </div>
+                        </div>
+
+                        <div class="message-group assistant">
+                            <div class="message">
+                                <div class="message-bubble">בטח! שלח לי את כתובת האתר של המתחרים ואתחיל לסרוק. אשווה את המחירים ואיצור דוח מפורט.</div>
+                                <div class="message-meta"><span>10:35</span></div>
+                            </div>
+                        </div>
+
+                        <div class="message-group user">
+                            <div class="message">
+                                <div class="message-bubble">הנה הכתובת: competitor.co.il</div>
+                                <div class="message-meta"><span>10:36</span></div>
+                            </div>
+                        </div>
+
+                        <div class="message-group assistant">
+                            <div class="message">
+                                <div class="message-bubble">מתחיל לסרוק את האתר עכשיו...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="input-area">
+                    <div class="input-container">
+                        <div class="input-wrapper">
+                            <button class="input-btn" title="צרף קובץ">
+                                <span class="material-icons-round">attach_file</span>
+                            </button>
+                            <div class="input-fields">
+                                <input type="text" class="input-url" placeholder="כתובת אתר (אופציונלי)">
+                                <textarea class="input-message" id="messageInput" placeholder="כתוב הוראות לסוכן..." rows="1"></textarea>
+                            </div>
+                            <button class="send-btn">
+                                <span class="material-icons-round">arrow_upward</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Files Sidebar -->
+            <aside class="files-sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-title">
+                        <span class="material-icons-round">folder</span>
+                        <span>קבצים</span>
+                    </div>
+                </div>
+
+                <div class="drop-zone" id="dropZone">
+                    <div class="drop-zone-icon">
+                        <span class="material-icons-round">cloud_upload</span>
+                    </div>
+                    <div class="drop-zone-text">
+                        <strong>גרור קבצים</strong> או לחץ
+                    </div>
+                    <div class="drop-zone-formats">
+                        <span class="format-tag">PDF</span>
+                        <span class="format-tag">DOCX</span>
+                        <span class="format-tag">XLSX</span>
+                        <span class="format-tag">PNG</span>
+                    </div>
+                    <input type="file" id="fileInput" hidden multiple>
+                </div>
+
+                <div class="files-list">
+                    <div class="files-section-title">קבצים אחרונים</div>
+
+                    <div class="file-item">
+                        <div class="file-icon xlsx">📊</div>
+                        <div class="file-info">
+                            <div class="file-name">לקוחות_ממוזגים.xlsx</div>
+                            <div class="file-meta">52 KB • לפני 2 דק'</div>
+                        </div>
+                        <button class="file-action"><span class="material-icons-round" style="font-size: 16px;">download</span></button>
+                    </div>
+
+                    <div class="file-item">
+                        <div class="file-icon xlsx">📊</div>
+                        <div class="file-info">
+                            <div class="file-name">לקוחות_example.xlsx</div>
+                            <div class="file-meta">24 KB • לפני 5 דק'</div>
+                        </div>
+                        <button class="file-action"><span class="material-icons-round" style="font-size: 16px;">download</span></button>
+                    </div>
+
+                    <div class="file-item">
+                        <div class="file-icon docx">📄</div>
+                        <div class="file-info">
+                            <div class="file-name">דוח_סיכום.docx</div>
+                            <div class="file-meta">32 KB • לפני 15 דק'</div>
+                        </div>
+                        <button class="file-action"><span class="material-icons-round" style="font-size: 16px;">download</span></button>
+                    </div>
+
+                    <div class="file-item">
+                        <div class="file-icon png">🖼️</div>
+                        <div class="file-info">
+                            <div class="file-name">screenshot_1.png</div>
+                            <div class="file-meta">156 KB • לפני שעה</div>
+                        </div>
+                        <button class="file-action"><span class="material-icons-round" style="font-size: 16px;">download</span></button>
+                    </div>
+
+                    <div class="file-item">
+                        <div class="file-icon pdf">📑</div>
+                        <div class="file-info">
+                            <div class="file-name">מפרט_טכני.pdf</div>
+                            <div class="file-meta">2.4 MB • אתמול</div>
+                        </div>
+                        <button class="file-action"><span class="material-icons-round" style="font-size: 16px;">download</span></button>
+                    </div>
+
+                    <div class="file-item">
+                        <div class="file-icon xlsx">📊</div>
+                        <div class="file-info">
+                            <div class="file-name">לקוחות_נוספים.xlsx</div>
+                            <div class="file-meta">24 KB • אתמול</div>
+                        </div>
+                        <button class="file-action"><span class="material-icons-round" style="font-size: 16px;">download</span></button>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        // Panel functions
+        function openPanel() {
+            document.getElementById('panelOverlay').classList.add('visible');
+            document.getElementById('artifactsPanel').classList.add('visible');
+        }
+
+        function closePanel() {
+            document.getElementById('panelOverlay').classList.remove('visible');
+            document.getElementById('artifactsPanel').classList.remove('visible');
+        }
+
+        // Keyboard shortcut
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closePanel();
+        });
+
+        // Auto-resize textarea
+        const messageInput = document.getElementById('messageInput');
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+
+        // Drop zone
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('drag-over');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            if (e.dataTransfer.files.length > 0) {
+                alert('קובץ נבחר: ' + e.dataTransfer.files[0].name);
+            }
+        });
+
+        // Tab switching
+        document.querySelectorAll('.panel-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Scroll to bottom
+        document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
+    </script>
+</body>
+</html>

@@ -2,13 +2,21 @@ import { Stagehand } from '@browserbasehq/stagehand';
 import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { withRetry, withTimeout, createCircuitBreaker, gracefulDegradation } from './utils/retry.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUTPUT_DIR = path.join(__dirname, '..', 'output');
 const SCREENSHOTS_DIR = path.join(OUTPUT_DIR, 'screenshots');
 
+// Configuration constants
+const EXTRACTION_TIMEOUT_MS = 60000; // 60 seconds per extraction
+const PAGE_TIMEOUT_MS = 30000; // 30 seconds for navigation
+
 let stagehand = null;
 let page = null;
+
+// Circuit breaker for Stagehand extraction (initialized lazily)
+let extractionCircuitBreaker = null;
 
 /**
  * Initialize Stagehand browser
@@ -57,7 +65,7 @@ export async function closeBrowser() {
 }
 
 /**
- * Navigate to a URL
+ * Navigate to a URL with retry logic
  */
 export async function navigateToUrl(url) {
   const { page } = await initBrowser();
@@ -67,28 +75,175 @@ export async function navigateToUrl(url) {
     url = 'https://' + url;
   }
 
-  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
-  await page.waitForTimeout(1000); // Wait for dynamic content
+  const MAX_RETRIES = 2;
+  let lastError = null;
 
-  const title = await page.title();
+  for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      console.log(`[Navigation] Attempt ${attempt}/${MAX_RETRIES} to navigate to: ${url}`);
+
+      await page.goto(url, {
+        waitUntil: 'domcontentloaded',
+        timeout: PAGE_TIMEOUT_MS
+      });
+      await page.waitForTimeout(1000); // Wait for dynamic content
+
+      const title = await page.title();
+      return {
+        success: true,
+        url: page.url(),
+        title
+      };
+    } catch (error) {
+      lastError = error;
+      console.log(`[Navigation] Attempt ${attempt} failed: ${error.message}`);
+
+      // If it's a timeout or network error, retry
+      if (attempt < MAX_RETRIES && (
+        error.message.includes('timeout') ||
+        error.message.includes('net::') ||
+        error.message.includes('ERR_')
+      )) {
+        await page.waitForTimeout(1000); // Wait before retry
+        continue;
+      }
+    }
+  }
+
+  // All retries failed - return graceful error
+  console.log(`[Navigation] All ${MAX_RETRIES} attempts failed for: ${url}`);
   return {
-    success: true,
-    url: page.url(),
-    title
+    success: false,
+    url: url,
+    title: null,
+    error: `לא הצלחתי להגיע לאתר: ${lastError?.message || 'שגיאת חיבור'}. האתר עשוי להיות לא זמין או חסום.`
   };
 }
 
 /**
  * Extract content from the current page using AI
+ * Uses circuit breaker pattern and fallback extraction for reliability
  */
+import { z } from 'zod';
+
+/**
+ * Initialize the circuit breaker for extraction (lazy initialization)
+ */
+function getExtractionCircuitBreaker(stagehand) {
+  if (!extractionCircuitBreaker) {
+    const extractFn = async (query) => {
+      return stagehand.extract({
+        instruction: query,
+        schema: z.any(),
+        modelName: 'gpt-4o'
+      });
+    };
+
+    extractionCircuitBreaker = createCircuitBreaker(extractFn, {
+      timeout: EXTRACTION_TIMEOUT_MS,
+      errorThresholdPercentage: 60,
+      resetTimeout: 30000,
+      volumeThreshold: 2
+    });
+
+    // Add fallback when circuit opens
+    extractionCircuitBreaker.fallback((query) => {
+      console.log('[CircuitBreaker] Using fallback extraction for:', query);
+      return { _fallback: true, _query: query };
+    });
+  }
+  return extractionCircuitBreaker;
+}
+
+/**
+ * Fallback extraction using native Playwright (no AI dependency)
+ */
+async function fallbackTableExtraction(page) {
+  return page.evaluate(() => {
+    const tables = document.querySelectorAll('table');
+    const results = [];
+
+    tables.forEach(table => {
+      const headers = [];
+      const headerRow = table.querySelector('tr');
+      if (headerRow) {
+        headerRow.querySelectorAll('th, td').forEach(cell => {
+          headers.push(cell.innerText.trim());
+        });
+      }
+
+      const rows = table.querySelectorAll('tr');
+      rows.forEach((row, rowIdx) => {
+        if (rowIdx === 0 && headers.length > 0) return; // Skip header row
+        const cells = row.querySelectorAll('td, th');
+        if (cells.length > 0) {
+          const rowData = {};
+          cells.forEach((cell, idx) => {
+            const key = headers[idx] || `col_${idx}`;
+            const text = cell.innerText.trim();
+            if (text) {
+              rowData[key] = text;
+            }
+          });
+          if (Object.keys(rowData).length > 0) {
+            results.push(rowData);
+          }
+        }
+      });
+    });
+
+    // Also try to get structured data from common Hebrew permit patterns
+    const permits = [];
+    document.querySelectorAll('tr').forEach(row => {
+      const cells = row.querySelectorAll('td');
+      if (cells.length >= 5) {
+        const permit = {
+          מספר_בקשה: cells[0]?.innerText?.trim() || '',
+          מספר_תיק: cells[1]?.innerText?.trim() || '',
+          סטטוס: cells[2]?.innerText?.trim() || '',
+          כתובת: cells[3]?.innerText?.trim() || '',
+          מקרקעין: cells[4]?.innerText?.trim() || '',
+          שם_מבקש: cells[5]?.innerText?.trim() || '',
+          תאור: cells[6]?.innerText?.trim() || ''
+        };
+        if (permit.מספר_בקשה && permit.מספר_בקשה !== 'מספר בקשה') {
+          permits.push(permit);
+        }
+      }
+    });
+
+    // Return generic text if no structured data found
+    if (permits.length === 0 && results.length === 0) {
+      const mainContent = document.querySelector('main, article, #content, .content');
+      if (mainContent) {
+        return { text: mainContent.innerText.trim().slice(0, 10000) };
+      }
+      return { text: document.body.innerText.trim().slice(0, 10000) };
+    }
+
+    return permits.length > 0 ? permits : results;
+  });
+}
+
 export async function extractContent(query, format = 'text') {
   const { stagehand, page } = await initBrowser();
+  const breaker = getExtractionCircuitBreaker(stagehand);
 
   try {
-    const result = await stagehand.extract({
-      instruction: query,
-      modelName: 'gpt-4o'
-    });
+    // Try Stagehand extraction with circuit breaker
+    const result = await withRetry(
+      async () => {
+        const extracted = await breaker.fire(query);
+
+        // Check if fallback was used
+        if (extracted?._fallback) {
+          throw new Error('Circuit breaker in fallback mode');
+        }
+
+        return extracted;
+      },
+      { maxRetries: 2, timeoutMs: EXTRACTION_TIMEOUT_MS }
+    );
 
     if (format === 'json') {
       return JSON.stringify(result, null, 2);
@@ -100,54 +255,14 @@ export async function extractContent(query, format = 'text') {
 
     return String(result);
   } catch (err) {
-    console.log('Stagehand extract failed, using fallback table extraction:', err.message);
+    console.log(`[Extract] Stagehand failed (${err.message}), using fallback extraction`);
 
-    // Fallback: Try to extract table data directly with Playwright
-    const tableData = await page.evaluate(() => {
-      const tables = document.querySelectorAll('table');
-      const results = [];
-
-      tables.forEach(table => {
-        const rows = table.querySelectorAll('tr');
-        rows.forEach(row => {
-          const cells = row.querySelectorAll('td, th');
-          if (cells.length > 0) {
-            const rowData = {};
-            cells.forEach((cell, idx) => {
-              const text = cell.innerText.trim();
-              if (text) {
-                rowData[`col_${idx}`] = text;
-              }
-            });
-            if (Object.keys(rowData).length > 0) {
-              results.push(rowData);
-            }
-          }
-        });
-      });
-
-      // Also try to get structured data from common patterns
-      const permits = [];
-      document.querySelectorAll('tr').forEach(row => {
-        const cells = row.querySelectorAll('td');
-        if (cells.length >= 5) {
-          const permit = {
-            מספר_בקשה: cells[0]?.innerText?.trim() || '',
-            מספר_תיק: cells[1]?.innerText?.trim() || '',
-            סטטוס: cells[2]?.innerText?.trim() || '',
-            כתובת: cells[3]?.innerText?.trim() || '',
-            מקרקעין: cells[4]?.innerText?.trim() || '',
-            שם_מבקש: cells[5]?.innerText?.trim() || '',
-            תאור: cells[6]?.innerText?.trim() || ''
-          };
-          if (permit.מספר_בקשה && permit.מספר_בקשה !== 'מספר בקשה') {
-            permits.push(permit);
-          }
-        }
-      });
-
-      return permits.length > 0 ? permits : results;
-    });
+    // Fallback: Use native Playwright extraction with graceful degradation
+    const tableData = await gracefulDegradation(
+      () => fallbackTableExtraction(page),
+      { error: 'Could not extract data', message: err.message },
+      (fallbackErr) => console.log(`[Extract] Fallback also failed: ${fallbackErr.message}`)
+    );
 
     return JSON.stringify(tableData, null, 2);
   }
@@ -444,7 +559,7 @@ export async function scrapePaginatedResults(options = {}) {
     for (let attempt = 1; attempt <= retries; attempt++) {
       try {
         // Wait for page to be stable before extraction
-        await page.waitForLoadState('domcontentloaded').catch(() => {});
+        await page.waitForLoadState('domcontentloaded').catch(() => { });
         await page.waitForTimeout(500);
 
         const pageData = await page.evaluate(() => {
@@ -581,7 +696,7 @@ export async function scrapePaginatedResults(options = {}) {
           const nextPageNum = currentPage + 1;
           try {
             nextElement = await page.$(`xpath=//a[normalize-space(text())="${nextPageNum}"] | //span[normalize-space(text())="${nextPageNum}"]`);
-          } catch {}
+          } catch { }
         }
 
         // Fallback: Use evaluate to find and return selector for next button
@@ -663,7 +778,7 @@ export async function scrapePaginatedResults(options = {}) {
           await nextElement.click().catch(async (clickErr) => {
             // If click fails, try JavaScript click as fallback
             console.log(`[Pagination] Standard click failed, trying JS click: ${clickErr.message}`);
-            await page.evaluate(el => el.click(), nextElement).catch(() => {});
+            await page.evaluate(el => el.click(), nextElement).catch(() => { });
           });
 
           // Wait for either navigation or timeout
@@ -682,7 +797,7 @@ export async function scrapePaginatedResults(options = {}) {
         // Try to wait for load state
         try {
           await page.waitForLoadState('domcontentloaded', { timeout: 5000 });
-        } catch {}
+        } catch { }
 
         // Additional stabilization wait
         await page.waitForTimeout(500);
@@ -906,7 +1021,7 @@ export async function getDetailFromLink(url, extractInstruction = 'חלץ את �
     // Try to go back
     try {
       await page.goto(originalUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    } catch {}
+    } catch { }
 
     return {
       success: false,

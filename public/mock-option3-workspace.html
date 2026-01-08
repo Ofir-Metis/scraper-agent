@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>עיצוב 3: סביבת עבודה | סוכן AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <style>
+        :root {
+            /* M3 Dark Theme Colors */
+            --md-sys-color-primary: #A8C7FA;
+            --md-sys-color-on-primary: #062E6F;
+            --md-sys-color-primary-container: #284777;
+            --md-sys-color-secondary: #BEC6DC;
+            --md-sys-color-tertiary: #DEBCF9;
+            --md-sys-color-error: #FFB4AB;
+            --md-sys-color-success: #7DD491;
+            --md-sys-color-warning: #FFB74D;
+            --md-sys-color-background: #111318;
+            --md-sys-color-surface: #1D2024;
+            --md-sys-color-surface-dim: #141619;
+            --md-sys-color-surface-variant: #44474E;
+            --md-sys-color-on-surface: #E2E2E6;
+            --md-sys-color-on-surface-variant: #C4C6D0;
+            --md-sys-color-outline: #8E9099;
+
+            /* Glass Effect */
+            --glass-bg: rgba(29, 32, 36, 0.9);
+            --glass-border: rgba(255, 255, 255, 0.08);
+
+            /* Sidebar */
+            --sidebar-width: 280px;
+            --sidebar-collapsed: 60px;
+
+            /* Spacing */
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+            --spacing-2xl: 48px;
+
+            /* Border Radius */
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --radius-xl: 20px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Heebo', sans-serif;
+            background: var(--md-sys-color-background);
+            color: var(--md-sys-color-on-surface);
+            min-height: 100vh;
+            font-size: 16px;
+            line-height: 1.7;
+            overflow: hidden;
+        }
+
+        /* App Layout */
+        .app-layout {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--md-sys-color-surface-dim);
+            border-left: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            transition: width 0.3s ease;
+            position: relative;
+            z-index: 10;
+        }
+
+        .sidebar.collapsed {
+            width: var(--sidebar-collapsed);
+        }
+
+        .sidebar-header {
+            padding: var(--spacing-md);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .sidebar-logo {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-tertiary));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--md-sys-color-on-primary);
+            flex-shrink: 0;
+        }
+
+        .sidebar-title {
+            font-weight: 600;
+            font-size: 1rem;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sidebar.collapsed .sidebar-title {
+            display: none;
+        }
+
+        .sidebar-toggle {
+            position: absolute;
+            left: -12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            background: var(--md-sys-color-surface-variant);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            color: var(--md-sys-color-on-surface-variant);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            z-index: 11;
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--md-sys-color-primary-container);
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-sm);
+        }
+
+        .nav-section {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .nav-section-title {
+            font-size: 0.75rem;
+            color: var(--md-sys-color-outline);
+            padding: var(--spacing-sm) var(--spacing-sm);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar.collapsed .nav-section-title {
+            display: none;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--md-sys-color-on-surface-variant);
+            text-decoration: none;
+        }
+
+        .nav-item:hover {
+            background: var(--md-sys-color-surface-variant);
+            color: var(--md-sys-color-on-surface);
+        }
+
+        .nav-item.active {
+            background: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-primary);
+        }
+
+        .nav-item-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .nav-item-text {
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sidebar.collapsed .nav-item-text {
+            display: none;
+        }
+
+        .nav-item-badge {
+            margin-right: auto;
+            margin-left: 0;
+            padding: 2px var(--spacing-sm);
+            background: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .sidebar.collapsed .nav-item-badge {
+            display: none;
+        }
+
+        /* History Items */
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .history-item:hover {
+            background: var(--md-sys-color-surface-variant);
+        }
+
+        .history-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--md-sys-color-outline);
+            flex-shrink: 0;
+        }
+
+        .history-item.recent .history-dot {
+            background: var(--md-sys-color-primary);
+        }
+
+        /* Cloud Status */
+        .cloud-status {
+            padding: var(--spacing-md);
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .cloud-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm);
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+        }
+
+        .cloud-item.connected {
+            color: var(--md-sys-color-success);
+        }
+
+        .cloud-item.disconnected {
+            color: var(--md-sys-color-outline);
+        }
+
+        .sidebar.collapsed .cloud-status {
+            display: none;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Workspace Header */
+        .workspace-header {
+            padding: var(--spacing-lg) var(--spacing-2xl);
+            border-bottom: 1px solid var(--glass-border);
+            background: var(--md-sys-color-surface-dim);
+        }
+
+        .workspace-breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            font-size: 0.85rem;
+            color: var(--md-sys-color-on-surface-variant);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .workspace-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .workspace-title-icon {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .workspace-title-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .workspace-meta {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-lg);
+            margin-top: var(--spacing-sm);
+            font-size: 0.85rem;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        .workspace-meta-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        /* Canvas */
+        .canvas {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-xl) var(--spacing-2xl);
+            padding-bottom: 100px;
+        }
+
+        /* Blocks */
+        .block {
+            margin-bottom: var(--spacing-lg);
+            position: relative;
+            border-radius: var(--radius-md);
+            transition: all 0.2s;
+        }
+
+        .block:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .block-handle {
+            position: absolute;
+            right: calc(100% + var(--spacing-sm));
+            top: var(--spacing-sm);
+            opacity: 0;
+            transition: opacity 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .block:hover .block-handle {
+            opacity: 1;
+        }
+
+        .block-handle-btn {
+            width: 24px;
+            height: 24px;
+            background: var(--md-sys-color-surface-variant);
+            border: none;
+            border-radius: var(--radius-sm);
+            color: var(--md-sys-color-on-surface-variant);
+            cursor: grab;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .block-handle-btn:hover {
+            background: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-primary);
+        }
+
+        /* Table Block */
+        .table-block {
+            background: var(--md-sys-color-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .table-block-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--spacing-md);
+            background: var(--md-sys-color-surface-variant);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .table-block-title {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            font-weight: 500;
+        }
+
+        .table-block-actions {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+
+        .table-action-btn {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: var(--md-sys-color-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: var(--md-sys-color-on-surface-variant);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            transition: all 0.2s;
+        }
+
+        .table-action-btn:hover {
+            background: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-primary);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: var(--spacing-sm) var(--spacing-md);
+            text-align: right;
+            border-bottom: 1px solid var(--glass-border);
+            font-size: 0.9rem;
+        }
+
+        .data-table th {
+            background: rgba(168, 199, 250, 0.05);
+            font-weight: 500;
+            color: var(--md-sys-color-primary);
+            position: sticky;
+            top: 0;
+        }
+
+        .data-table tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .data-table td:first-child {
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        /* Chat Block */
+        .chat-block {
+            background: var(--md-sys-color-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .chat-block-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--spacing-md);
+            background: var(--md-sys-color-surface-variant);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .chat-block-title {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            font-weight: 500;
+        }
+
+        .chat-messages {
+            max-height: 300px;
+            overflow-y: auto;
+            padding: var(--spacing-md);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .chat-message {
+            display: flex;
+            gap: var(--spacing-sm);
+            max-width: 90%;
+        }
+
+        .chat-message.user {
+            flex-direction: row-reverse;
+            align-self: flex-start;
+        }
+
+        .chat-message.assistant {
+            align-self: flex-end;
+        }
+
+        .chat-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.8rem;
+        }
+
+        .chat-message.user .chat-avatar {
+            background: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+        }
+
+        .chat-message.assistant .chat-avatar {
+            background: var(--md-sys-color-tertiary);
+            color: var(--md-sys-color-on-primary);
+        }
+
+        .chat-bubble {
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-md);
+            font-size: 0.9rem;
+        }
+
+        .chat-message.user .chat-bubble {
+            background: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+        }
+
+        .chat-message.assistant .chat-bubble {
+            background: var(--md-sys-color-surface-variant);
+        }
+
+        /* Files Block */
+        .files-block {
+            background: var(--md-sys-color-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .files-block-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--spacing-md);
+            background: var(--md-sys-color-surface-variant);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .files-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: var(--spacing-md);
+            padding: var(--spacing-md);
+        }
+
+        .file-tile {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-md);
+            background: var(--md-sys-color-surface-variant);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .file-tile:hover {
+            background: var(--md-sys-color-primary-container);
+            transform: translateY(-2px);
+        }
+
+        .file-tile.selected {
+            border-color: var(--md-sys-color-primary);
+        }
+
+        .file-tile-icon {
+            font-size: 2rem;
+        }
+
+        .file-tile-name {
+            font-size: 0.8rem;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .file-tile-add {
+            background: transparent;
+            border: 2px dashed var(--md-sys-color-outline);
+            color: var(--md-sys-color-outline);
+        }
+
+        .file-tile-add:hover {
+            border-color: var(--md-sys-color-primary);
+            color: var(--md-sys-color-primary);
+            background: rgba(168, 199, 250, 0.05);
+        }
+
+        /* Add Block Button */
+        .add-block-container {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md);
+            margin-top: var(--spacing-md);
+            border: 1px dashed var(--md-sys-color-outline);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        .add-block-container:hover {
+            border-color: var(--md-sys-color-primary);
+            background: rgba(168, 199, 250, 0.05);
+        }
+
+        .add-block-options {
+            display: flex;
+            gap: var(--spacing-sm);
+            flex-wrap: wrap;
+        }
+
+        .add-block-option {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            padding: var(--spacing-xs) var(--spacing-md);
+            background: var(--md-sys-color-surface-variant);
+            border: none;
+            border-radius: var(--radius-sm);
+            color: var(--md-sys-color-on-surface);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .add-block-option:hover {
+            background: var(--md-sys-color-primary-container);
+        }
+
+        /* Floating Input */
+        .floating-input {
+            position: fixed;
+            bottom: var(--spacing-lg);
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - var(--sidebar-width) - var(--spacing-2xl) * 2);
+            max-width: 800px;
+            background: var(--md-sys-color-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-sm);
+            display: flex;
+            align-items: flex-end;
+            gap: var(--spacing-sm);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+        }
+
+        .floating-input-icon {
+            padding: var(--spacing-sm);
+            color: var(--md-sys-color-primary);
+        }
+
+        .floating-input-field {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--md-sys-color-on-surface);
+            font-family: inherit;
+            font-size: 1rem;
+            padding: var(--spacing-sm);
+            outline: none;
+            resize: none;
+            min-height: 24px;
+            max-height: 120px;
+        }
+
+        .floating-input-field::placeholder {
+            color: var(--md-sys-color-outline);
+        }
+
+        .floating-input-actions {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+
+        .floating-action-btn {
+            padding: var(--spacing-sm);
+            background: none;
+            border: none;
+            color: var(--md-sys-color-on-surface-variant);
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .floating-action-btn:hover {
+            background: var(--md-sys-color-surface-variant);
+            color: var(--md-sys-color-primary);
+        }
+
+        .floating-send-btn {
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--md-sys-color-primary);
+            border: none;
+            border-radius: var(--radius-md);
+            color: var(--md-sys-color-on-primary);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            transition: all 0.2s;
+        }
+
+        .floating-send-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(168, 199, 250, 0.3);
+        }
+
+        /* Slash Command Menu */
+        .slash-menu {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--md-sys-color-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-sm);
+            min-width: 300px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+
+        .slash-menu.visible {
+            display: block;
+        }
+
+        .slash-menu-title {
+            font-size: 0.75rem;
+            color: var(--md-sys-color-outline);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            text-transform: uppercase;
+        }
+
+        .slash-menu-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .slash-menu-item:hover {
+            background: var(--md-sys-color-surface-variant);
+        }
+
+        .slash-menu-item-icon {
+            width: 28px;
+            height: 28px;
+            background: var(--md-sys-color-surface-variant);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .slash-menu-item-text {
+            flex: 1;
+        }
+
+        .slash-menu-item-title {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .slash-menu-item-desc {
+            font-size: 0.75rem;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        .slash-menu-item-shortcut {
+            font-size: 0.75rem;
+            color: var(--md-sys-color-outline);
+            padding: 2px var(--spacing-sm);
+            background: var(--md-sys-color-surface-variant);
+            border-radius: var(--radius-sm);
+        }
+
+        /* Design Label */
+        .design-label {
+            position: fixed;
+            top: var(--spacing-md);
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--md-sys-color-warning);
+            color: var(--md-sys-color-on-primary);
+            padding: var(--spacing-xs) var(--spacing-lg);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Screenshot Block */
+        .screenshot-block {
+            background: var(--md-sys-color-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .screenshot-block-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--md-sys-color-surface-variant);
+        }
+
+        .screenshot-preview {
+            padding: var(--spacing-md);
+            display: flex;
+            gap: var(--spacing-md);
+            overflow-x: auto;
+        }
+
+        .screenshot-item {
+            flex-shrink: 0;
+            width: 200px;
+            height: 120px;
+            background: var(--md-sys-color-surface-variant);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screenshot-item:hover {
+            transform: scale(1.02);
+        }
+
+        .screenshot-item::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent 60%, rgba(0,0,0,0.5));
+        }
+
+        .screenshot-label {
+            position: absolute;
+            bottom: var(--spacing-sm);
+            right: var(--spacing-sm);
+            font-size: 0.75rem;
+            z-index: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                position: fixed;
+                right: 0;
+                top: 0;
+                bottom: 0;
+                z-index: 200;
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .sidebar.collapsed {
+                width: var(--sidebar-width);
+            }
+
+            .floating-input {
+                width: calc(100% - var(--spacing-lg) * 2);
+                left: var(--spacing-lg);
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="design-label">עיצוב 3: סביבת עבודה (Notion-Style)</div>
+
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <button class="sidebar-toggle" onclick="toggleSidebar()">
+                <span class="material-icons-round" style="font-size: 16px;">chevron_right</span>
+            </button>
+
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <span class="material-icons-round">smart_toy</span>
+                </div>
+                <span class="sidebar-title">סוכן AI</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">ניווט</div>
+                    <a href="#" class="nav-item active">
+                        <span class="nav-item-icon">
+                            <span class="material-icons-round">home</span>
+                        </span>
+                        <span class="nav-item-text">דף הבית</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-item-icon">
+                            <span class="material-icons-round">folder</span>
+                        </span>
+                        <span class="nav-item-text">קבצים</span>
+                        <span class="nav-item-badge">12</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-item-icon">
+                            <span class="material-icons-round">chat</span>
+                        </span>
+                        <span class="nav-item-text">שיחות</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-item-icon">
+                            <span class="material-icons-round">settings</span>
+                        </span>
+                        <span class="nav-item-text">הגדרות</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">היסטוריה</div>
+                    <div class="history-item recent">
+                        <span class="history-dot"></span>
+                        <span class="nav-item-text">איסוף נתוני לקוחות</span>
+                    </div>
+                    <div class="history-item">
+                        <span class="history-dot"></span>
+                        <span class="nav-item-text">סריקת מחירים</span>
+                    </div>
+                    <div class="history-item">
+                        <span class="history-dot"></span>
+                        <span class="nav-item-text">ניתוח מתחרים</span>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="cloud-status">
+                <div class="cloud-item connected">
+                    <span class="material-icons-round" style="font-size: 18px;">cloud_done</span>
+                    <span class="nav-item-text">Google Drive</span>
+                </div>
+                <div class="cloud-item disconnected">
+                    <span class="material-icons-round" style="font-size: 18px;">cloud_off</span>
+                    <span class="nav-item-text">OneDrive</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Workspace Header -->
+            <header class="workspace-header">
+                <div class="workspace-breadcrumb">
+                    <span>פרויקטים</span>
+                    <span class="material-icons-round" style="font-size: 16px;">chevron_left</span>
+                    <span>איסוף נתונים</span>
+                </div>
+                <h1 class="workspace-title">
+                    <span class="workspace-title-icon">📊</span>
+                    <span contenteditable="true">פרויקט איסוף נתוני לקוחות</span>
+                </h1>
+                <div class="workspace-meta">
+                    <div class="workspace-meta-item">
+                        <span class="material-icons-round" style="font-size: 16px;">schedule</span>
+                        <span>עודכן לפני 5 דקות</span>
+                    </div>
+                    <div class="workspace-meta-item">
+                        <span class="material-icons-round" style="font-size: 16px;">table_rows</span>
+                        <span>62 רשומות</span>
+                    </div>
+                    <div class="workspace-meta-item">
+                        <span class="material-icons-round" style="font-size: 16px;">attach_file</span>
+                        <span>4 קבצים</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Canvas -->
+            <div class="canvas">
+                <!-- Table Block -->
+                <div class="block">
+                    <div class="block-handle">
+                        <button class="block-handle-btn" title="גרור">
+                            <span class="material-icons-round" style="font-size: 16px;">drag_indicator</span>
+                        </button>
+                        <button class="block-handle-btn" title="אפשרויות">
+                            <span class="material-icons-round" style="font-size: 16px;">more_horiz</span>
+                        </button>
+                    </div>
+                    <div class="table-block">
+                        <div class="table-block-header">
+                            <div class="table-block-title">
+                                <span class="material-icons-round">table_chart</span>
+                                <span>נתוני לקוחות</span>
+                                <span style="color: var(--md-sys-color-on-surface-variant); font-weight: normal; font-size: 0.85rem;">(62 שורות)</span>
+                            </div>
+                            <div class="table-block-actions">
+                                <button class="table-action-btn">
+                                    <span class="material-icons-round" style="font-size: 16px;">filter_list</span>
+                                    סינון
+                                </button>
+                                <button class="table-action-btn">
+                                    <span class="material-icons-round" style="font-size: 16px;">sort</span>
+                                    מיון
+                                </button>
+                                <button class="table-action-btn">
+                                    <span class="material-icons-round" style="font-size: 16px;">download</span>
+                                    ייצוא
+                                </button>
+                            </div>
+                        </div>
+                        <div style="max-height: 300px; overflow: auto;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>שם מלא</th>
+                                        <th>טלפון</th>
+                                        <th>עיר</th>
+                                        <th>סטטוס</th>
+                                        <th>תאריך הצטרפות</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td>דוד כהן</td>
+                                        <td dir="ltr">054-1234567</td>
+                                        <td>תל אביב</td>
+                                        <td style="color: var(--md-sys-color-success);">✓ פעיל</td>
+                                        <td>01/12/2025</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2</td>
+                                        <td>שרה לוי</td>
+                                        <td dir="ltr">052-9876543</td>
+                                        <td>חיפה</td>
+                                        <td style="color: var(--md-sys-color-success);">✓ פעיל</td>
+                                        <td>28/11/2025</td>
+                                    </tr>
+                                    <tr>
+                                        <td>3</td>
+                                        <td>יוסי מזרחי</td>
+                                        <td dir="ltr">050-5555555</td>
+                                        <td>ירושלים</td>
+                                        <td style="color: var(--md-sys-color-warning);">⏸ ממתין</td>
+                                        <td>25/11/2025</td>
+                                    </tr>
+                                    <tr>
+                                        <td>4</td>
+                                        <td>רחל אברהם</td>
+                                        <td dir="ltr">053-1112222</td>
+                                        <td>באר שבע</td>
+                                        <td style="color: var(--md-sys-color-success);">✓ פעיל</td>
+                                        <td>20/11/2025</td>
+                                    </tr>
+                                    <tr>
+                                        <td>5</td>
+                                        <td>משה פרץ</td>
+                                        <td dir="ltr">058-3334444</td>
+                                        <td>נתניה</td>
+                                        <td style="color: var(--md-sys-color-success);">✓ פעיל</td>
+                                        <td>15/11/2025</td>
+                                    </tr>
+                                    <tr>
+                                        <td>6</td>
+                                        <td>מיכל גולן</td>
+                                        <td dir="ltr">054-7778888</td>
+                                        <td>רמת גן</td>
+                                        <td style="color: var(--md-sys-color-success);">✓ פעיל</td>
+                                        <td>10/11/2025</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Block -->
+                <div class="block">
+                    <div class="block-handle">
+                        <button class="block-handle-btn" title="גרור">
+                            <span class="material-icons-round" style="font-size: 16px;">drag_indicator</span>
+                        </button>
+                        <button class="block-handle-btn" title="אפשרויות">
+                            <span class="material-icons-round" style="font-size: 16px;">more_horiz</span>
+                        </button>
+                    </div>
+                    <div class="chat-block">
+                        <div class="chat-block-header">
+                            <div class="chat-block-title">
+                                <span class="material-icons-round">chat</span>
+                                <span>שיחה עם הסוכן</span>
+                            </div>
+                        </div>
+                        <div class="chat-messages">
+                            <div class="chat-message user">
+                                <div class="chat-avatar">👤</div>
+                                <div class="chat-bubble">אסוף את כל הלקוחות מהאתר example.co.il</div>
+                            </div>
+                            <div class="chat-message assistant">
+                                <div class="chat-avatar">🤖</div>
+                                <div class="chat-bubble">מצאתי 62 לקוחות ב-5 עמודים. הוספתי את הנתונים לטבלה למעלה. האם תרצה לייצא לאקסל?</div>
+                            </div>
+                            <div class="chat-message user">
+                                <div class="chat-avatar">👤</div>
+                                <div class="chat-bubble">כן בבקשה, גם שמור ב-Drive</div>
+                            </div>
+                            <div class="chat-message assistant">
+                                <div class="chat-avatar">🤖</div>
+                                <div class="chat-bubble">מעולה! יצרתי קובץ Excel ושמרתי אותו ב-Google Drive שלך בתיקייה "דוחות". הוספתי את הקובץ גם לבלוק הקבצים למטה.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Files Block -->
+                <div class="block">
+                    <div class="block-handle">
+                        <button class="block-handle-btn" title="גרור">
+                            <span class="material-icons-round" style="font-size: 16px;">drag_indicator</span>
+                        </button>
+                        <button class="block-handle-btn" title="אפשרויות">
+                            <span class="material-icons-round" style="font-size: 16px;">more_horiz</span>
+                        </button>
+                    </div>
+                    <div class="files-block">
+                        <div class="files-block-header">
+                            <div class="chat-block-title">
+                                <span class="material-icons-round">folder</span>
+                                <span>קבצי הפרויקט</span>
+                            </div>
+                        </div>
+                        <div class="files-grid">
+                            <div class="file-tile">
+                                <span class="file-tile-icon">📊</span>
+                                <span class="file-tile-name">לקוחות.xlsx</span>
+                            </div>
+                            <div class="file-tile">
+                                <span class="file-tile-icon">📄</span>
+                                <span class="file-tile-name">דוח_סיכום.docx</span>
+                            </div>
+                            <div class="file-tile">
+                                <span class="file-tile-icon">🖼️</span>
+                                <span class="file-tile-name">screenshot_1.png</span>
+                            </div>
+                            <div class="file-tile">
+                                <span class="file-tile-icon">📑</span>
+                                <span class="file-tile-name">מפרט.pdf</span>
+                            </div>
+                            <div class="file-tile file-tile-add">
+                                <span class="material-icons-round" style="font-size: 2rem;">add</span>
+                                <span class="file-tile-name">הוסף קובץ</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Screenshot Block -->
+                <div class="block">
+                    <div class="block-handle">
+                        <button class="block-handle-btn" title="גרור">
+                            <span class="material-icons-round" style="font-size: 16px;">drag_indicator</span>
+                        </button>
+                        <button class="block-handle-btn" title="אפשרויות">
+                            <span class="material-icons-round" style="font-size: 16px;">more_horiz</span>
+                        </button>
+                    </div>
+                    <div class="screenshot-block">
+                        <div class="screenshot-block-header">
+                            <div class="chat-block-title">
+                                <span class="material-icons-round">photo_library</span>
+                                <span>צילומי מסך</span>
+                            </div>
+                        </div>
+                        <div class="screenshot-preview">
+                            <div class="screenshot-item">
+                                <span class="material-icons-round" style="font-size: 3rem; color: var(--md-sys-color-outline);">image</span>
+                                <span class="screenshot-label">עמוד 1</span>
+                            </div>
+                            <div class="screenshot-item">
+                                <span class="material-icons-round" style="font-size: 3rem; color: var(--md-sys-color-outline);">image</span>
+                                <span class="screenshot-label">עמוד 2</span>
+                            </div>
+                            <div class="screenshot-item">
+                                <span class="material-icons-round" style="font-size: 3rem; color: var(--md-sys-color-outline);">image</span>
+                                <span class="screenshot-label">עמוד 3</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Block -->
+                <div class="add-block-container" onclick="toggleSlashMenu()">
+                    <span class="material-icons-round">add</span>
+                    <span>הוסף בלוק...</span>
+                    <div class="add-block-options">
+                        <button class="add-block-option">
+                            <span class="material-icons-round" style="font-size: 16px;">notes</span>
+                            טקסט
+                        </button>
+                        <button class="add-block-option">
+                            <span class="material-icons-round" style="font-size: 16px;">chat</span>
+                            צ'אט
+                        </button>
+                        <button class="add-block-option">
+                            <span class="material-icons-round" style="font-size: 16px;">table_chart</span>
+                            טבלה
+                        </button>
+                        <button class="add-block-option">
+                            <span class="material-icons-round" style="font-size: 16px;">folder</span>
+                            קבצים
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Floating Input -->
+            <div class="floating-input">
+                <div class="floating-input-icon">
+                    <span class="material-icons-round">chat</span>
+                </div>
+                <textarea class="floating-input-field" placeholder="שאל את הסוכן או הקלד / לפקודות..." rows="1" id="floatingInput"></textarea>
+                <div class="floating-input-actions">
+                    <button class="floating-action-btn" title="צרף קובץ">
+                        <span class="material-icons-round">attach_file</span>
+                    </button>
+                    <button class="floating-action-btn" title="קול">
+                        <span class="material-icons-round">mic</span>
+                    </button>
+                </div>
+                <button class="floating-send-btn">
+                    <span class="material-icons-round" style="font-size: 18px;">send</span>
+                    <span>שלח</span>
+                </button>
+            </div>
+
+            <!-- Slash Command Menu -->
+            <div class="slash-menu" id="slashMenu">
+                <div class="slash-menu-title">פקודות מהירות</div>
+                <div class="slash-menu-item">
+                    <div class="slash-menu-item-icon">🌐</div>
+                    <div class="slash-menu-item-text">
+                        <div class="slash-menu-item-title">/scrape</div>
+                        <div class="slash-menu-item-desc">התחל איסוף מאתר</div>
+                    </div>
+                    <span class="slash-menu-item-shortcut">/s</span>
+                </div>
+                <div class="slash-menu-item">
+                    <div class="slash-menu-item-icon">📊</div>
+                    <div class="slash-menu-item-text">
+                        <div class="slash-menu-item-title">/export</div>
+                        <div class="slash-menu-item-desc">ייצא נתונים לקובץ</div>
+                    </div>
+                    <span class="slash-menu-item-shortcut">/e</span>
+                </div>
+                <div class="slash-menu-item">
+                    <div class="slash-menu-item-icon">📁</div>
+                    <div class="slash-menu-item-text">
+                        <div class="slash-menu-item-title">/upload</div>
+                        <div class="slash-menu-item-desc">העלה קובץ חדש</div>
+                    </div>
+                    <span class="slash-menu-item-shortcut">/u</span>
+                </div>
+                <div class="slash-menu-item">
+                    <div class="slash-menu-item-icon">🔍</div>
+                    <div class="slash-menu-item-text">
+                        <div class="slash-menu-item-title">/search</div>
+                        <div class="slash-menu-item-desc">חפש בקבצים</div>
+                    </div>
+                    <span class="slash-menu-item-shortcut">/f</span>
+                </div>
+                <div class="slash-menu-item">
+                    <div class="slash-menu-item-icon">🗑️</div>
+                    <div class="slash-menu-item-text">
+                        <div class="slash-menu-item-title">/clear</div>
+                        <div class="slash-menu-item-desc">נקה שיחה</div>
+                    </div>
+                    <span class="slash-menu-item-shortcut">/c</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Sidebar Toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+        }
+
+        // Slash Menu Toggle
+        function toggleSlashMenu() {
+            document.getElementById('slashMenu').classList.toggle('visible');
+        }
+
+        // Input handling
+        const floatingInput = document.getElementById('floatingInput');
+        const slashMenu = document.getElementById('slashMenu');
+
+        floatingInput.addEventListener('input', function() {
+            // Auto-resize
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+
+            // Show slash menu on /
+            if (this.value === '/') {
+                slashMenu.classList.add('visible');
+            } else {
+                slashMenu.classList.remove('visible');
+            }
+        });
+
+        floatingInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                slashMenu.classList.remove('visible');
+            }
+        });
+
+        // Close slash menu on click outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.slash-menu') && !e.target.closest('.floating-input')) {
+                slashMenu.classList.remove('visible');
+            }
+        });
+
+        // File tile selection
+        document.querySelectorAll('.file-tile:not(.file-tile-add)').forEach(tile => {
+            tile.addEventListener('click', function() {
+                this.classList.toggle('selected');
+            });
+        });
+    </script>
+</body>
+</html>

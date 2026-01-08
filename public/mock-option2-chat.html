@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>עיצוב 2: צ'אט מאוחד | סוכן AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <style>
+        :root {
+            /* M3 Dark Theme Colors */
+            --md-sys-color-primary: #A8C7FA;
+            --md-sys-color-on-primary: #062E6F;
+            --md-sys-color-primary-container: #284777;
+            --md-sys-color-secondary: #BEC6DC;
+            --md-sys-color-tertiary: #DEBCF9;
+            --md-sys-color-error: #FFB4AB;
+            --md-sys-color-success: #7DD491;
+            --md-sys-color-warning: #FFB74D;
+            --md-sys-color-background: #111318;
+            --md-sys-color-surface: #1D2024;
+            --md-sys-color-surface-variant: #44474E;
+            --md-sys-color-on-surface: #E2E2E6;
+            --md-sys-color-on-surface-variant: #C4C6D0;
+            --md-sys-color-outline: #8E9099;
+
+            /* Glass Effect */
+            --glass-bg: rgba(29, 32, 36, 0.95);
+            --glass-border: rgba(255, 255, 255, 0.08);
+
+            /* Spacing */
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+
+            /* Border Radius */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --radius-full: 9999px;
+
+            /* Safe Areas */
+            --safe-area-top: env(safe-area-inset-top, 0px);
+            --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Heebo', sans-serif;
+            background: var(--md-sys-color-background);
+            color: var(--md-sys-color-on-surface);
+            min-height: 100vh;
+            min-height: 100dvh;
+            font-size: 16px;
+            line-height: 1.6;
+            overflow: hidden;
+        }
+
+        /* App Container */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--md-sys-color-background);
+            position: relative;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            padding: var(--spacing-md);
+            padding-top: calc(var(--spacing-md) + var(--safe-area-top));
+            background: var(--glass-bg);
+            border-bottom: 1px solid var(--glass-border);
+            gap: var(--spacing-md);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: var(--md-sys-color-on-surface);
+            cursor: pointer;
+            padding: var(--spacing-sm);
+            margin: calc(var(--spacing-sm) * -1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-info {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .header-avatar {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-tertiary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--md-sys-color-on-primary);
+        }
+
+        .header-text h1 {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .header-status {
+            font-size: 0.8rem;
+            color: var(--md-sys-color-success);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--md-sys-color-success);
+            border-radius: 50%;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+
+        .header-action-btn {
+            background: none;
+            border: none;
+            color: var(--md-sys-color-on-surface-variant);
+            cursor: pointer;
+            padding: var(--spacing-sm);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .header-action-btn:hover {
+            background: var(--md-sys-color-surface-variant);
+        }
+
+        /* Messages Container */
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-md);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+            background:
+                radial-gradient(circle at 20% 80%, rgba(168, 199, 250, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(222, 188, 249, 0.03) 0%, transparent 50%),
+                var(--md-sys-color-background);
+        }
+
+        /* Date Separator */
+        .date-separator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: var(--spacing-md) 0;
+        }
+
+        .date-separator span {
+            background: var(--md-sys-color-surface-variant);
+            padding: var(--spacing-xs) var(--spacing-md);
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        /* Message Styles */
+        .message {
+            max-width: 85%;
+            animation: messageIn 0.3s ease;
+        }
+
+        @keyframes messageIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            align-self: flex-start;
+        }
+
+        .message.assistant {
+            align-self: flex-end;
+        }
+
+        .message-bubble {
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-lg);
+            position: relative;
+        }
+
+        .message.user .message-bubble {
+            background: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+            border-bottom-right-radius: var(--spacing-xs);
+        }
+
+        .message.assistant .message-bubble {
+            background: var(--md-sys-color-surface);
+            color: var(--md-sys-color-on-surface);
+            border-bottom-left-radius: var(--spacing-xs);
+        }
+
+        .message-text {
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            justify-content: flex-end;
+        }
+
+        .message.user .message-time {
+            justify-content: flex-start;
+        }
+
+        /* Inline File Card */
+        .inline-file-card {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm);
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: var(--radius-md);
+            margin-top: var(--spacing-sm);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .inline-file-card:hover {
+            background: rgba(0, 0, 0, 0.25);
+        }
+
+        .inline-file-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .inline-file-icon.xlsx { background: rgba(34, 197, 94, 0.3); }
+        .inline-file-icon.docx { background: rgba(59, 130, 246, 0.3); }
+        .inline-file-icon.pdf { background: rgba(239, 68, 68, 0.3); }
+        .inline-file-icon.img { background: rgba(168, 85, 247, 0.3); }
+
+        .inline-file-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .inline-file-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .inline-file-meta {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        .inline-file-action {
+            padding: var(--spacing-sm);
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 50%;
+            color: inherit;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Tool Execution Card */
+        .tool-card {
+            align-self: center;
+            background: var(--md-sys-color-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-md);
+            max-width: 90%;
+            width: 100%;
+        }
+
+        .tool-header {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding-bottom: var(--spacing-sm);
+            border-bottom: 1px solid var(--glass-border);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .tool-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--md-sys-color-tertiary);
+            color: var(--md-sys-color-on-primary);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tool-title {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .tool-expand {
+            background: none;
+            border: none;
+            color: var(--md-sys-color-on-surface-variant);
+            cursor: pointer;
+            padding: var(--spacing-xs);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+        }
+
+        .tool-expand.expanded {
+            transform: rotate(180deg);
+        }
+
+        .tool-summary {
+            font-size: 0.85rem;
+            color: var(--md-sys-color-on-surface-variant);
+        }
+
+        .tool-details {
+            display: none;
+            margin-top: var(--spacing-sm);
+            padding-top: var(--spacing-sm);
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .tool-details.visible {
+            display: block;
+        }
+
+        .tool-step {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-xs) 0;
+            font-size: 0.85rem;
+        }
+
+        .tool-step-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+        }
+
+        .tool-step-icon.done {
+            background: var(--md-sys-color-success);
+            color: var(--md-sys-color-on-primary);
+        }
+
+        .tool-step-icon.running {
+            background: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+            animation: pulse 1s infinite;
+        }
+
+        /* Image Preview in Message */
+        .message-image {
+            max-width: 100%;
+            border-radius: var(--radius-md);
+            margin-top: var(--spacing-sm);
+            cursor: pointer;
+        }
+
+        /* Question Card */
+        .question-card {
+            align-self: center;
+            background: linear-gradient(135deg, rgba(222, 188, 249, 0.1), rgba(168, 199, 250, 0.1));
+            border: 1px solid var(--md-sys-color-tertiary);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-md);
+            max-width: 90%;
+            width: 100%;
+        }
+
+        .question-header {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            color: var(--md-sys-color-tertiary);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .question-text {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .question-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+        }
+
+        .question-option {
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--md-sys-color-surface-variant);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-full);
+            color: var(--md-sys-color-on-surface);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .question-option:hover {
+            background: var(--md-sys-color-primary-container);
+            border-color: var(--md-sys-color-primary);
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            align-self: flex-end;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--md-sys-color-surface);
+            border-radius: var(--radius-lg);
+            border-bottom-left-radius: var(--spacing-xs);
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: var(--md-sys-color-primary);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-4px); opacity: 1; }
+        }
+
+        /* Input Area */
+        .input-area {
+            background: var(--glass-bg);
+            border-top: 1px solid var(--glass-border);
+            padding: var(--spacing-sm) var(--spacing-md);
+            padding-bottom: calc(var(--spacing-sm) + var(--safe-area-bottom));
+        }
+
+        .input-container {
+            display: flex;
+            align-items: flex-end;
+            gap: var(--spacing-sm);
+        }
+
+        .attach-btn {
+            padding: var(--spacing-sm);
+            background: none;
+            border: none;
+            color: var(--md-sys-color-on-surface-variant);
+            cursor: pointer;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .attach-btn:hover,
+        .attach-btn.active {
+            color: var(--md-sys-color-primary);
+        }
+
+        .input-wrapper {
+            flex: 1;
+            background: var(--md-sys-color-surface);
+            border-radius: var(--radius-xl);
+            display: flex;
+            align-items: flex-end;
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border: 1px solid var(--glass-border);
+            transition: all 0.2s;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--md-sys-color-primary);
+        }
+
+        .message-input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--md-sys-color-on-surface);
+            font-family: inherit;
+            font-size: 1rem;
+            resize: none;
+            outline: none;
+            padding: var(--spacing-sm);
+            min-height: 24px;
+            max-height: 120px;
+        }
+
+        .message-input::placeholder {
+            color: var(--md-sys-color-outline);
+        }
+
+        .emoji-btn {
+            padding: var(--spacing-sm);
+            background: none;
+            border: none;
+            color: var(--md-sys-color-on-surface-variant);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-btn {
+            width: 44px;
+            height: 44px;
+            background: var(--md-sys-color-primary);
+            border: none;
+            border-radius: 50%;
+            color: var(--md-sys-color-on-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .send-btn.voice {
+            background: var(--md-sys-color-surface-variant);
+            color: var(--md-sys-color-on-surface);
+        }
+
+        /* Bottom Sheet */
+        .bottom-sheet-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .bottom-sheet-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .bottom-sheet {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--md-sys-color-surface);
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            z-index: 101;
+            max-height: 70vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .bottom-sheet.visible {
+            transform: translateY(0);
+        }
+
+        .bottom-sheet-handle {
+            width: 40px;
+            height: 4px;
+            background: var(--md-sys-color-outline);
+            border-radius: 2px;
+            margin: var(--spacing-md) auto;
+            cursor: grab;
+        }
+
+        .bottom-sheet-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--spacing-lg) var(--spacing-md);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .bottom-sheet-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .bottom-sheet-close {
+            background: none;
+            border: none;
+            color: var(--md-sys-color-on-surface-variant);
+            cursor: pointer;
+            padding: var(--spacing-sm);
+            margin: calc(var(--spacing-sm) * -1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Upload Sources */
+        .upload-sources {
+            display: flex;
+            justify-content: space-around;
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .upload-source {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-md);
+            background: none;
+            border: none;
+            color: var(--md-sys-color-on-surface);
+            cursor: pointer;
+            border-radius: var(--radius-md);
+            transition: all 0.2s;
+            min-width: 80px;
+        }
+
+        .upload-source:hover {
+            background: var(--md-sys-color-surface-variant);
+        }
+
+        .upload-source-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upload-source-icon.camera { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        .upload-source-icon.files { background: rgba(168, 199, 250, 0.2); color: var(--md-sys-color-primary); }
+        .upload-source-icon.gdrive { background: rgba(34, 197, 94, 0.2); color: #22c55e; }
+        .upload-source-icon.onedrive { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+
+        .upload-source-label {
+            font-size: 0.85rem;
+        }
+
+        /* Recent Files Grid */
+        .recent-files-section {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-md);
+        }
+
+        .recent-files-title {
+            font-size: 0.85rem;
+            color: var(--md-sys-color-on-surface-variant);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .recent-files-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--spacing-sm);
+        }
+
+        .recent-file-tile {
+            aspect-ratio: 1;
+            background: var(--md-sys-color-surface-variant);
+            border-radius: var(--radius-md);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-xs);
+            cursor: pointer;
+            transition: all 0.2s;
+            padding: var(--spacing-sm);
+            border: 2px solid transparent;
+        }
+
+        .recent-file-tile:hover {
+            background: var(--md-sys-color-primary-container);
+        }
+
+        .recent-file-tile.selected {
+            border-color: var(--md-sys-color-primary);
+            background: rgba(168, 199, 250, 0.1);
+        }
+
+        .recent-file-tile-icon {
+            font-size: 1.5rem;
+        }
+
+        .recent-file-tile-name {
+            font-size: 0.7rem;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        /* Drop Zone Overlay */
+        .drop-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(17, 19, 24, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-lg);
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .drop-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .drop-overlay-icon {
+            width: 100px;
+            height: 100px;
+            background: var(--md-sys-color-primary-container);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--md-sys-color-primary);
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .drop-overlay-text {
+            font-size: 1.25rem;
+            color: var(--md-sys-color-primary);
+        }
+
+        /* Design Label */
+        .design-label {
+            position: fixed;
+            top: var(--spacing-md);
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--md-sys-color-success);
+            color: var(--md-sys-color-on-primary);
+            padding: var(--spacing-xs) var(--spacing-lg);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Desktop Enhancement */
+        @media (min-width: 768px) {
+            .app-container {
+                border-left: 1px solid var(--glass-border);
+                border-right: 1px solid var(--glass-border);
+            }
+
+            .bottom-sheet {
+                max-width: 600px;
+                left: 50%;
+                transform: translateX(-50%) translateY(100%);
+            }
+
+            .bottom-sheet.visible {
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="design-label">עיצוב 2: צ'אט מאוחד (WhatsApp-Style)</div>
+
+    <!-- Drop Overlay -->
+    <div class="drop-overlay" id="dropOverlay">
+        <div class="drop-overlay-icon">
+            <span class="material-icons-round" style="font-size: 48px;">cloud_upload</span>
+        </div>
+        <div class="drop-overlay-text">שחרר כדי להעלות</div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <button class="back-btn">
+                <span class="material-icons-round">arrow_forward</span>
+            </button>
+            <div class="header-info">
+                <div class="header-avatar">
+                    <span class="material-icons-round">smart_toy</span>
+                </div>
+                <div class="header-text">
+                    <h1>סוכן איסוף מידע</h1>
+                    <div class="header-status">
+                        <span class="status-dot"></span>
+                        <span>מחובר</span>
+                    </div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="header-action-btn" title="חיפוש">
+                    <span class="material-icons-round">search</span>
+                </button>
+                <button class="header-action-btn" title="אפשרויות">
+                    <span class="material-icons-round">more_vert</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Messages -->
+        <div class="messages-container" id="messagesContainer">
+            <div class="date-separator">
+                <span>היום</span>
+            </div>
+
+            <!-- User Message -->
+            <div class="message user">
+                <div class="message-bubble">
+                    <div class="message-text">אני צריך לאסוף פרטי לקוחות מהאתר הזה: example.co.il</div>
+                    <div class="message-time">
+                        <span>10:30</span>
+                        <span class="material-icons-round" style="font-size: 14px;">done_all</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Card -->
+            <div class="tool-card">
+                <div class="tool-header">
+                    <div class="tool-icon">
+                        <span class="material-icons-round" style="font-size: 18px;">build</span>
+                    </div>
+                    <div class="tool-title">מבצע פעולות</div>
+                    <button class="tool-expand" onclick="toggleToolDetails(this)">
+                        <span class="material-icons-round">expand_more</span>
+                    </button>
+                </div>
+                <div class="tool-summary">4 פעולות הושלמו בהצלחה</div>
+                <div class="tool-details">
+                    <div class="tool-step">
+                        <div class="tool-step-icon done">
+                            <span class="material-icons-round" style="font-size: 14px;">check</span>
+                        </div>
+                        <span>ניווט לאתר</span>
+                    </div>
+                    <div class="tool-step">
+                        <div class="tool-step-icon done">
+                            <span class="material-icons-round" style="font-size: 14px;">check</span>
+                        </div>
+                        <span>ניתוח מבנה הדף</span>
+                    </div>
+                    <div class="tool-step">
+                        <div class="tool-step-icon done">
+                            <span class="material-icons-round" style="font-size: 14px;">check</span>
+                        </div>
+                        <span>חילוץ נתונים</span>
+                    </div>
+                    <div class="tool-step">
+                        <div class="tool-step-icon done">
+                            <span class="material-icons-round" style="font-size: 14px;">check</span>
+                        </div>
+                        <span>איסוף מ-5 עמודים</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assistant Message with File -->
+            <div class="message assistant">
+                <div class="message-bubble">
+                    <div class="message-text">מצאתי 47 לקוחות! הנה הקובץ:</div>
+                    <div class="inline-file-card">
+                        <div class="inline-file-icon xlsx">📊</div>
+                        <div class="inline-file-info">
+                            <div class="inline-file-name">לקוחות_example.xlsx</div>
+                            <div class="inline-file-meta">47 שורות • 24 KB</div>
+                        </div>
+                        <button class="inline-file-action">
+                            <span class="material-icons-round" style="font-size: 18px;">download</span>
+                        </button>
+                    </div>
+                    <div class="message-time">10:32</div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="question-card">
+                <div class="question-header">
+                    <span class="material-icons-round">help_outline</span>
+                    <span>שאלה מהסוכן</span>
+                </div>
+                <div class="question-text">האם תרצה שאשמור את הקובץ גם ב-Google Drive שלך?</div>
+                <div class="question-options">
+                    <button class="question-option">כן, שמור ל-Drive</button>
+                    <button class="question-option">לא תודה</button>
+                    <button class="question-option">שמור ל-OneDrive</button>
+                </div>
+            </div>
+
+            <!-- User Message with Image -->
+            <div class="message user">
+                <div class="message-bubble">
+                    <div class="message-text">הנה צילום מסך של הדף שאני צריך:</div>
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='150' viewBox='0 0 300 150'%3E%3Crect fill='%23374151' width='300' height='150'/%3E%3Ctext fill='%239CA3AF' x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif'%3EScreenshot Preview%3C/text%3E%3C/svg%3E" alt="Screenshot" class="message-image">
+                    <div class="message-time">
+                        <span>10:35</span>
+                        <span class="material-icons-round" style="font-size: 14px;">done_all</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assistant Message -->
+            <div class="message assistant">
+                <div class="message-bubble">
+                    <div class="message-text">אני רואה את הדף! זה נראה כמו טבלת מחירים. אני יכול לחלץ את כל הנתונים ממנה. להמשיך?</div>
+                    <div class="message-time">10:35</div>
+                </div>
+            </div>
+
+            <!-- Typing Indicator -->
+            <div class="typing-indicator" id="typingIndicator" style="display: none;">
+                <div class="typing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-area">
+            <div class="input-container">
+                <button class="attach-btn" id="attachBtn" onclick="toggleBottomSheet()">
+                    <span class="material-icons-round">attach_file</span>
+                </button>
+                <div class="input-wrapper">
+                    <textarea class="message-input" placeholder="כתוב הודעה..." rows="1" id="messageInput"></textarea>
+                    <button class="emoji-btn">
+                        <span class="material-icons-round">emoji_emotions</span>
+                    </button>
+                </div>
+                <button class="send-btn voice" id="sendBtn">
+                    <span class="material-icons-round">mic</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Sheet Overlay -->
+    <div class="bottom-sheet-overlay" id="bottomSheetOverlay" onclick="toggleBottomSheet()"></div>
+
+    <!-- Bottom Sheet -->
+    <div class="bottom-sheet" id="bottomSheet">
+        <div class="bottom-sheet-handle"></div>
+        <div class="bottom-sheet-header">
+            <span class="bottom-sheet-title">העלאת קובץ</span>
+            <button class="bottom-sheet-close" onclick="toggleBottomSheet()">
+                <span class="material-icons-round">close</span>
+            </button>
+        </div>
+
+        <div class="upload-sources">
+            <button class="upload-source">
+                <div class="upload-source-icon camera">
+                    <span class="material-icons-round">photo_camera</span>
+                </div>
+                <span class="upload-source-label">מצלמה</span>
+            </button>
+            <button class="upload-source" onclick="document.getElementById('fileInput').click()">
+                <div class="upload-source-icon files">
+                    <span class="material-icons-round">folder</span>
+                </div>
+                <span class="upload-source-label">קבצים</span>
+            </button>
+            <button class="upload-source">
+                <div class="upload-source-icon gdrive">
+                    <span class="material-icons-round">cloud</span>
+                </div>
+                <span class="upload-source-label">Drive</span>
+            </button>
+            <button class="upload-source">
+                <div class="upload-source-icon onedrive">
+                    <span class="material-icons-round">cloud_queue</span>
+                </div>
+                <span class="upload-source-label">OneDrive</span>
+            </button>
+        </div>
+
+        <div class="recent-files-section">
+            <div class="recent-files-title">קבצים אחרונים</div>
+            <div class="recent-files-grid">
+                <div class="recent-file-tile" onclick="this.classList.toggle('selected')">
+                    <span class="recent-file-tile-icon">📊</span>
+                    <span class="recent-file-tile-name">data.xlsx</span>
+                </div>
+                <div class="recent-file-tile" onclick="this.classList.toggle('selected')">
+                    <span class="recent-file-tile-icon">📄</span>
+                    <span class="recent-file-tile-name">report.docx</span>
+                </div>
+                <div class="recent-file-tile" onclick="this.classList.toggle('selected')">
+                    <span class="recent-file-tile-icon">🖼️</span>
+                    <span class="recent-file-tile-name">screenshot.png</span>
+                </div>
+                <div class="recent-file-tile" onclick="this.classList.toggle('selected')">
+                    <span class="recent-file-tile-icon">📑</span>
+                    <span class="recent-file-tile-name">spec.pdf</span>
+                </div>
+                <div class="recent-file-tile" onclick="this.classList.toggle('selected')">
+                    <span class="recent-file-tile-icon">📊</span>
+                    <span class="recent-file-tile-name">sales.xlsx</span>
+                </div>
+                <div class="recent-file-tile" onclick="this.classList.toggle('selected')">
+                    <span class="recent-file-tile-icon">🖼️</span>
+                    <span class="recent-file-tile-name">logo.png</span>
+                </div>
+                <div class="recent-file-tile" onclick="this.classList.toggle('selected')">
+                    <span class="recent-file-tile-icon">📄</span>
+                    <span class="recent-file-tile-name">notes.docx</span>
+                </div>
+                <div class="recent-file-tile" onclick="this.classList.toggle('selected')">
+                    <span class="recent-file-tile-icon">📑</span>
+                    <span class="recent-file-tile-name">invoice.pdf</span>
+                </div>
+            </div>
+        </div>
+
+        <input type="file" id="fileInput" hidden multiple>
+    </div>
+
+    <script>
+        // Bottom Sheet Toggle
+        function toggleBottomSheet() {
+            const sheet = document.getElementById('bottomSheet');
+            const overlay = document.getElementById('bottomSheetOverlay');
+            const attachBtn = document.getElementById('attachBtn');
+
+            sheet.classList.toggle('visible');
+            overlay.classList.toggle('visible');
+            attachBtn.classList.toggle('active');
+        }
+
+        // Tool Details Toggle
+        function toggleToolDetails(btn) {
+            btn.classList.toggle('expanded');
+            const details = btn.closest('.tool-card').querySelector('.tool-details');
+            details.classList.toggle('visible');
+        }
+
+        // Input handling
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        messageInput.addEventListener('input', function() {
+            // Auto-resize
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+
+            // Toggle send/voice button
+            if (this.value.trim()) {
+                sendBtn.classList.remove('voice');
+                sendBtn.innerHTML = '<span class="material-icons-round">send</span>';
+            } else {
+                sendBtn.classList.add('voice');
+                sendBtn.innerHTML = '<span class="material-icons-round">mic</span>';
+            }
+        });
+
+        // Drag and Drop
+        const dropOverlay = document.getElementById('dropOverlay');
+        let dragCounter = 0;
+
+        document.addEventListener('dragenter', (e) => {
+            e.preventDefault();
+            dragCounter++;
+            dropOverlay.classList.add('visible');
+        });
+
+        document.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dragCounter--;
+            if (dragCounter === 0) {
+                dropOverlay.classList.remove('visible');
+            }
+        });
+
+        document.addEventListener('dragover', (e) => {
+            e.preventDefault();
+        });
+
+        document.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dragCounter = 0;
+            dropOverlay.classList.remove('visible');
+
+            if (e.dataTransfer.files.length > 0) {
+                handleFileDrop(e.dataTransfer.files);
+            }
+        });
+
+        function handleFileDrop(files) {
+            // Show notification or add to chat
+            alert('קובץ נבחר: ' + files[0].name);
+        }
+
+        // Scroll to bottom
+        const messagesContainer = document.getElementById('messagesContainer');
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    </script>
+</body>
+</html>
